@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { parseArgs } from 'node:util';
+import { parseArgs, parseEnv } from 'node:util';
 import {
   CONFIG_FILE_NAME,
   createSandbox,
@@ -45,6 +45,9 @@ Run and report options:
   --format <f>           report: text (default), json, html or junit
   -o, --output <file>    report: write the report to a file instead of stdout
 
+Flags win over anchor-sandbox.toml, which wins over environment variables (ANCHOR_SANDBOX_*,
+also read from ./.env; shell variables win over the file).
+
 There is no option for the public network: AnchorSandbox only runs on Stellar testnet.
 `;
 
@@ -74,6 +77,23 @@ function num(v: string | boolean | undefined, name: string): number | undefined 
 export class UsageError extends Error {}
 
 /** Merge the config file (if any) with command-line options; flags win. */
+/**
+ * Read ./.env into the environment for start, run and report. Variables already set in the
+ * shell win over the file; flags and anchor-sandbox.toml win over both.
+ */
+export function loadDotEnv(cwd = process.cwd(), env: NodeJS.ProcessEnv = process.env): string[] {
+  const file = join(cwd, '.env');
+  if (!existsSync(file)) return [];
+  const set: string[] = [];
+  for (const [k, v] of Object.entries(parseEnv(readFileSync(file, 'utf8')))) {
+    if (env[k] === undefined && v !== undefined) {
+      env[k] = v;
+      set.push(k);
+    }
+  }
+  return set;
+}
+
 export function sandboxOptions(v: Values, cwd = process.cwd()): ConfigInput {
   const file = typeof v.config === 'string' ? resolve(cwd, v.config) : join(cwd, CONFIG_FILE_NAME);
   if (typeof v.config === 'string' && !existsSync(file))
@@ -303,6 +323,7 @@ export async function main(
 ): Promise<number> {
   const [cmd, ...rest] = argv;
   try {
+    if (cmd === 'start' || cmd === 'run' || cmd === 'report') loadDotEnv();
     switch (cmd) {
       case 'start':
         return await start(rest, out);
