@@ -7,3 +7,4 @@ export type { Ctx } from './context.ts';
 export type { Session } from './sessions.ts';
 export * from './sep45.ts';
 export { findWasm } from './wasm.ts';
+export { findWebDir } from './web.ts';

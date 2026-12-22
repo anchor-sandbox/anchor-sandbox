@@ -9,6 +9,7 @@ import { Faults, IpLimiter } from './faults.ts';
 import { HttpError, sendError } from './http.ts';
 import { redactHeaders, truncate, type HttpLogEntry } from './recorder.ts';
 import type { Session } from './sessions.ts';
+import { findWebDir, webHandler } from './web.ts';
 import { controlRoutes } from './routes/control.ts';
 import { interactiveRoutes } from './routes/interactive.ts';
 import { reportRoutes } from './routes/reports.ts';
@@ -95,18 +96,18 @@ export async function buildApp(ctx: Ctx): Promise<{ app: FastifyInstance; extras
       ...((req.query as Record<string, unknown>) ?? {}),
       ...((req.body as Record<string, unknown>) ?? {}),
     };
+    const sid = req.headers['x-sandbox-session'];
+    if (typeof sid === 'string') {
+      const s = await ctx.sessions.get(sid);
+      if (s && ctx.sessions.checkToken(s, req.headers['x-sandbox-token'] as string | undefined))
+        return s;
+    }
     if (
       typeof q.account === 'string' &&
       q.account.length > 0 &&
       /^[GMC][A-Z2-7]{55,68}$/.test(q.account)
     ) {
       return ctx.sessions.forAccount(q.account);
-    }
-    const sid = req.headers['x-sandbox-session'];
-    if (typeof sid === 'string') {
-      const s = await ctx.sessions.get(sid);
-      if (s && ctx.sessions.checkToken(s, req.headers['x-sandbox-token'] as string | undefined))
-        return s;
     }
     const bound = binder.sessionFor(req.ip);
     return bound ? ctx.sessions.get(bound) : undefined;
@@ -233,9 +234,12 @@ export async function buildApp(ctx: Ctx): Promise<{ app: FastifyInstance; extras
       .send({ error: 'internal error in the sandbox (not a scenario): see the server log' });
   });
 
-  app.setNotFoundHandler((req, reply) =>
-    reply.code(404).send({ error: `no route ${req.method} ${req.url.split('?')[0]}` }),
-  );
+  const webDir = findWebDir(ctx.config.webDir);
+  const web = webDir ? webHandler(webDir) : undefined;
+  app.setNotFoundHandler(async (req, reply) => {
+    if (web && (await web(req, reply))) return reply;
+    return reply.code(404).send({ error: `no route ${req.method} ${req.url.split('?')[0]}` });
+  });
 
   app.get('/health', async () => ({ ok: true, mode: ctx.config.mode }));
 

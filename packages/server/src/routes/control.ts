@@ -81,6 +81,8 @@ export async function controlRoutes(app: FastifyInstance, ctx: Ctx): Promise<voi
     mode: ctx.config.mode,
     hosted: ctx.config.hosted,
     network_passphrase: ctx.config.networkPassphrase,
+    horizon_url: ctx.config.horizonUrl,
+    rpc_url: ctx.config.rpcUrl,
     home_domain: ctx.config.homeDomain,
     public_url: ctx.config.publicUrl,
     signing_key: ctx.keys.signing.publicKey(),

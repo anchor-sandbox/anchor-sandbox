@@ -1,0 +1,33 @@
+{
+  "name": "@anchor-sandbox/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AnchorSandbox inspector, scenario catalogue, wallet reports and hosted interactive pages (static export served by the sandbox).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "e2e": "playwright test --trace off"
+  },
+  "dependencies": {
+    "@creit.tech/stellar-wallets-kit": "2.8.0",
+    "@stellar/stellar-sdk": "17.5.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@anchor-sandbox/server": "workspace:*",
+    "@anchor-sandbox/test-wallet": "workspace:*",
+    "@next/eslint-plugin-next": "16.5.3",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "tailwindcss": "4.3.5"
+  }
+}
