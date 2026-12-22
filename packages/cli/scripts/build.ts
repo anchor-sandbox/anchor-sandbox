@@ -35,6 +35,8 @@ await build({
   logLevel: 'warning',
 });
 cpSync(join(pkg, 'types', 'index.d.ts'), join(pkg, 'dist', 'index.d.ts'));
+// npm shows the package README; the licence travels with the code.
+cpSync(join(root, 'LICENSE'), join(pkg, 'LICENSE'));
 
 const web = join(root, 'apps', 'web', 'out');
 if (!existsSync(join(web, 'index.html'))) {
