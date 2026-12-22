@@ -47,7 +47,16 @@ export function txHashHex(tx: Transaction): string {
  * mirrors it exactly except for the one property under test.
  */
 export function buildChallenge(input: BuildChallengeInput): BuiltChallenge {
-  const { server, account, homeDomain, webAuthDomain, memo, clientDomain, clientSigningKey, variant } = input;
+  const {
+    server,
+    account,
+    homeDomain,
+    webAuthDomain,
+    memo,
+    clientDomain,
+    clientSigningKey,
+    variant,
+  } = input;
   if (variant === 'valid' || variant === 'wrong_network') {
     const passphrase = variant === 'wrong_network' ? Networks.PUBLIC : input.passphrase;
     const xdr = WebAuth.buildChallengeTx(
@@ -61,13 +70,20 @@ export function buildChallenge(input: BuildChallengeInput): BuiltChallenge {
       clientDomain ?? null,
       clientSigningKey ?? null,
     );
-    return { xdr, id: txHashHex(TransactionBuilder.fromXDR(xdr, passphrase) as Transaction), networkPassphrase: passphrase };
+    return {
+      xdr,
+      id: txHashHex(TransactionBuilder.fromXDR(xdr, passphrase) as Transaction),
+      networkPassphrase: passphrase,
+    };
   }
   if (variant === 'wrong_contract') throw new Error('wrong_contract is a SEP-45 probe');
 
   const passphrase = input.passphrase;
   // Sequence "-1" gives a transaction sequence of 0; the probe uses a real-looking non-zero one.
-  const source = new Account(server.publicKey(), variant === 'nonzero_sequence' ? '4815162341' : '-1');
+  const source = new Account(
+    server.publicKey(),
+    variant === 'nonzero_sequence' ? '4815162341' : '-1',
+  );
   const now = Math.floor(Date.now() / 1000);
   const authKey = variant === 'wrong_home_domain' ? `evil-${homeDomain}`.slice(0, 59) : homeDomain;
   const builder = new TransactionBuilder(source, {
@@ -75,10 +91,28 @@ export function buildChallenge(input: BuildChallengeInput): BuiltChallenge {
     networkPassphrase: passphrase,
     timebounds: { minTime: now, maxTime: now + CHALLENGE_TIMEOUT_SECONDS },
   })
-    .addOperation(Operation.manageData({ name: `${authKey} auth`, value: randomBytes(48).toString('base64'), source: account }))
-    .addOperation(Operation.manageData({ name: 'web_auth_domain', value: webAuthDomain, source: server.publicKey() }));
+    .addOperation(
+      Operation.manageData({
+        name: `${authKey} auth`,
+        value: randomBytes(48).toString('base64'),
+        source: account,
+      }),
+    )
+    .addOperation(
+      Operation.manageData({
+        name: 'web_auth_domain',
+        value: webAuthDomain,
+        source: server.publicKey(),
+      }),
+    );
   if (clientDomain && clientSigningKey) {
-    builder.addOperation(Operation.manageData({ name: 'client_domain', value: clientDomain, source: clientSigningKey }));
+    builder.addOperation(
+      Operation.manageData({
+        name: 'client_domain',
+        value: clientDomain,
+        source: clientSigningKey,
+      }),
+    );
   }
   if (memo) builder.addMemo(Memo.id(memo));
   const tx = builder.build();
@@ -100,21 +134,28 @@ export function submittedChallengeIds(xdr: string, passphrase: string): string[]
   return [...new Set(ids)];
 }
 
-export function validateChallengeRequest(q: {
-  account?: string;
-  memo?: string;
-  home_domain?: string;
-}, homeDomain: string): string | undefined {
+export function validateChallengeRequest(
+  q: {
+    account?: string;
+    memo?: string;
+    home_domain?: string;
+  },
+  homeDomain: string,
+): string | undefined {
   const { account, memo } = q;
   if (!account) return 'account is required';
-  if (StrKey.isValidContract(account)) return 'contract accounts (C...) use SEP-45: see WEB_AUTH_FOR_CONTRACTS_ENDPOINT';
+  if (StrKey.isValidContract(account))
+    return 'contract accounts (C...) use SEP-45: see WEB_AUTH_FOR_CONTRACTS_ENDPOINT';
   const muxed = StrKey.isValidMed25519PublicKey(account);
-  if (!StrKey.isValidEd25519PublicKey(account) && !muxed) return 'account must be a valid G... or M... address';
+  if (!StrKey.isValidEd25519PublicKey(account) && !muxed)
+    return 'account must be a valid G... or M... address';
   if (memo !== undefined && memo !== '') {
     if (muxed) return 'memo cannot be used with a muxed (M...) account';
-    if (!/^\d{1,20}$/.test(memo) || BigInt(memo) > 18446744073709551615n) return 'memo must be an unsigned 64-bit integer (memo type id)';
+    if (!/^\d{1,20}$/.test(memo) || BigInt(memo) > 18446744073709551615n)
+      return 'memo must be an unsigned 64-bit integer (memo type id)';
   }
-  if (q.home_domain && q.home_domain !== homeDomain) return `this server issues challenges for home domain ${homeDomain}, not ${q.home_domain}`;
+  if (q.home_domain && q.home_domain !== homeDomain)
+    return `this server issues challenges for home domain ${homeDomain}, not ${q.home_domain}`;
   return undefined;
 }
 
@@ -140,9 +181,13 @@ export function verifySignedChallenge(input: {
   const { xdr, serverAccount, passphrase, homeDomain, webAuthDomain, accountInfo } = input;
   const read = WebAuth.readChallengeTx(xdr, serverAccount, passphrase, homeDomain, webAuthDomain);
   const tx = read.tx;
-  const clientDomainOp = tx.operations.find((o) => o.type === 'manageData' && o.name === 'client_domain');
+  const clientDomainOp = tx.operations.find(
+    (o) => o.type === 'manageData' && o.name === 'client_domain',
+  );
   const clientDomain =
-    clientDomainOp && clientDomainOp.type === 'manageData' && clientDomainOp.value ? Buffer.from(clientDomainOp.value).toString('utf8') : undefined;
+    clientDomainOp && clientDomainOp.type === 'manageData' && clientDomainOp.value
+      ? Buffer.from(clientDomainOp.value).toString('utf8')
+      : undefined;
   const base = extractBaseAddress(read.clientAccountID);
   let signers: string[];
   if (accountInfo.exists && accountInfo.signers && accountInfo.thresholds) {
@@ -156,8 +201,18 @@ export function verifySignedChallenge(input: {
       webAuthDomain,
     );
   } else {
-    signers = WebAuth.verifyChallengeTxSigners(xdr, serverAccount, passphrase, [base], homeDomain, webAuthDomain);
-    if (!signers.includes(base)) throw new Error('the challenge must be signed by the master key of an account that does not exist yet');
+    signers = WebAuth.verifyChallengeTxSigners(
+      xdr,
+      serverAccount,
+      passphrase,
+      [base],
+      homeDomain,
+      webAuthDomain,
+    );
+    if (!signers.includes(base))
+      throw new Error(
+        'the challenge must be signed by the master key of an account that does not exist yet',
+      );
   }
   return {
     account: read.clientAccountID,

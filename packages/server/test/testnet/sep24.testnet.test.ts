@@ -1,0 +1,101 @@
+/**
+ * Live Stellar testnet: real SBX deposits and withdrawals for a classic G... wallet.
+ * Run with `pnpm --filter @anchor-sandbox/server test:testnet`. Needs network access to
+ * soroban-testnet.stellar.org, horizon-testnet.stellar.org and friendbot.stellar.org.
+ * Set ANCHOR_SANDBOX_E2E_RECORD=<file> to append the transaction hashes to a JSON file.
+ */
+import { appendFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Keypair, Networks } from '@stellar/stellar-sdk';
+import { TestnetAccount } from '@anchor-sandbox/test-wallet';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createSandbox, type Sandbox } from '../../src/index.ts';
+import { HOME, json, wallet } from '../helpers.ts';
+
+const RPC = 'https://soroban-testnet.stellar.org';
+let sb: Sandbox;
+let dir: string;
+
+function record(kind: string, data: Record<string, unknown>) {
+  const file = process.env.ANCHOR_SANDBOX_E2E_RECORD;
+  if (file)
+    appendFileSync(file, `${JSON.stringify({ kind, at: new Date().toISOString(), ...data })}\n`);
+}
+
+beforeAll(async () => {
+  dir = mkdtempSync(join(tmpdir(), 'anchor-sandbox-testnet-'));
+  sb = await createSandbox({
+    mode: 'testnet',
+    databaseUrl: join(dir, 'db.sqlite'),
+    dataDir: dir,
+    publicUrl: `http://${HOME}`,
+    jwtSecret: 'testnet-e2e-secret-testnet-e2e-secret',
+    logLevel: 'silent',
+  });
+  record('setup', {
+    steps: sb.setupSteps,
+    issuer: sb.ctx.sbx.issuer,
+    distribution: sb.ctx.keys.distribution.publicKey(),
+    sac: sb.ctx.sbx.contractId,
+  });
+  await json(sb, 'PUT', '/control/scenario', { scenario: 'successful_deposit', time_scale: 0.1 });
+}, 180_000);
+
+afterAll(async () => {
+  await sb?.close();
+  if (dir) rmSync(dir, { recursive: true, force: true });
+});
+
+describe('testnet G... wallet', () => {
+  const signer = Keypair.random();
+  const account = () =>
+    new TestnetAccount({
+      keypair: signer,
+      rpcUrl: RPC,
+      passphrase: Networks.TESTNET,
+      asset: sb.ctx.sbx.asset,
+    });
+
+  it('deposits real SBX, adding the trustline when the anchor asks', async () => {
+    const acct = account();
+    await acct.fund();
+    const w = wallet(sb, { signer, pollIntervalMs: 2000 });
+    let trustHash: string | undefined;
+    const r = await w.deposit({
+      amount: '25',
+      timeoutMs: 240_000,
+      onPendingTrust: async () => {
+        trustHash = await acct.addTrustline();
+      },
+    });
+    expect(r.transaction.status).toBe('completed');
+    expect(r.statuses).toContain('pending_trust');
+    expect(r.transaction.stellar_transaction_id).toMatch(/^[0-9a-f]{64}$/);
+    expect(r.transaction.sandbox_simulated).toBe(false);
+    record('deposit_g', {
+      account: signer.publicKey(),
+      transaction: r.transaction.id,
+      trustline: trustHash,
+      payment: r.transaction.stellar_transaction_id,
+    });
+  }, 300_000);
+
+  it('withdraws real SBX: the payment with the id memo is detected on chain', async () => {
+    await json(sb, 'PUT', '/control/scenario', {
+      scenario: 'successful_withdrawal',
+      time_scale: 0.1,
+    });
+    const w = wallet(sb, { signer, pollIntervalMs: 2000 });
+    const r = await w.withdraw({ amount: '10', payer: account(), timeoutMs: 240_000 });
+    expect(r.transaction.status).toBe('completed');
+    expect(r.paymentHashes).toHaveLength(1);
+    expect(r.transaction.stellar_transaction_id).toBe(r.paymentHashes[0]);
+    record('withdraw_g', {
+      account: signer.publicKey(),
+      transaction: r.transaction.id,
+      payment: r.paymentHashes[0],
+      memo: r.transaction.withdraw_memo,
+    });
+  }, 300_000);
+});

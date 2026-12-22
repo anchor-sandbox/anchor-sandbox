@@ -38,7 +38,9 @@ anchor_asset="USD"
 
 export async function tomlRoutes(app: FastifyInstance, ctx: Ctx): Promise<void> {
   app.get('/.well-known/stellar.toml', { config: { sep: true } }, async (_req, reply) => {
-    reply.header('content-type', 'text/plain; charset=utf-8').header('access-control-allow-origin', '*');
+    reply
+      .header('content-type', 'text/plain; charset=utf-8')
+      .header('access-control-allow-origin', '*');
     return renderToml(ctx);
   });
 }

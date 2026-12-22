@@ -54,7 +54,9 @@ export class Faults {
     if (t.errorRate && this.random() < t.errorRate) {
       const status = this.random() < 0.5 ? 500 : 503;
       req.sandbox.fault = `injected ${status}`;
-      throw new HttpError(status, { error: `Injected server error (scenario random_errors). Retry later.` });
+      throw new HttpError(status, {
+        error: `Injected server error (scenario random_errors). Retry later.`,
+      });
     }
   }
 

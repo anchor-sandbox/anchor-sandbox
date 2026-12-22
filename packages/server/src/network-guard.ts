@@ -16,12 +16,16 @@ export class PublicNetworkRefused extends Error {
  */
 export function assertTestnet(passphrase: string): void {
   if (passphrase !== TESTNET_PASSPHRASE) {
-    throw new PublicNetworkRefused(`network passphrase is "${passphrase}", expected "${TESTNET_PASSPHRASE}"`);
+    throw new PublicNetworkRefused(
+      `network passphrase is "${passphrase}", expected "${TESTNET_PASSPHRASE}"`,
+    );
   }
 }
 
 /** Check what an RPC server says about itself before trusting it. */
-export async function assertRpcIsTestnet(getNetwork: () => Promise<{ passphrase: string }>): Promise<void> {
+export async function assertRpcIsTestnet(
+  getNetwork: () => Promise<{ passphrase: string }>,
+): Promise<void> {
   const { passphrase } = await getNetwork();
   if (passphrase !== TESTNET_PASSPHRASE) {
     throw new PublicNetworkRefused(`the RPC server reports network "${passphrase}"`);

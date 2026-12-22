@@ -6,7 +6,10 @@ export class AnchorError extends Error {
   constructor(status: number, body: unknown, message?: string) {
     const msg =
       message ??
-      (body && typeof body === 'object' && 'error' in body && typeof (body as { error: unknown }).error === 'string'
+      (body &&
+      typeof body === 'object' &&
+      'error' in body &&
+      typeof (body as { error: unknown }).error === 'string'
         ? (body as { error: string }).error
         : `HTTP ${status}`);
     super(msg);
@@ -131,7 +134,11 @@ function safeJson(text: string): unknown {
 }
 
 function isAuthRequired(body: unknown): boolean {
-  return !!body && typeof body === 'object' && (body as { type?: unknown }).type === 'authentication_required';
+  return (
+    !!body &&
+    typeof body === 'object' &&
+    (body as { type?: unknown }).type === 'authentication_required'
+  );
 }
 
 function backoff(attempt: number): number {

@@ -83,7 +83,11 @@ export interface SafeResponse {
   body: string;
 }
 
-type LookupCb = (err: NodeJS.ErrnoException | null, address: string | LookupAddress[], family?: number) => void;
+type LookupCb = (
+  err: NodeJS.ErrnoException | null,
+  address: string | LookupAddress[],
+  family?: number,
+) => void;
 
 function guardedLookup(allowLoopback: boolean) {
   return (hostname: string, options: { all?: boolean }, cb: LookupCb) => {
@@ -102,9 +106,13 @@ function guardedLookup(allowLoopback: boolean) {
   };
 }
 
-export async function safeFetch(rawUrl: string, opts: SafeFetchOptions = {}): Promise<SafeResponse> {
+export async function safeFetch(
+  rawUrl: string,
+  opts: SafeFetchOptions = {},
+): Promise<SafeResponse> {
   const url = new URL(rawUrl);
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error(`unsupported protocol ${url.protocol}`);
+  if (url.protocol !== 'https:' && url.protocol !== 'http:')
+    throw new Error(`unsupported protocol ${url.protocol}`);
   const allowLoopback = opts.allowLoopback ?? false;
   const host = url.hostname.replace(/^\[|\]$/g, '');
   if (isIP(host)) {
@@ -133,7 +141,13 @@ export async function safeFetch(rawUrl: string, opts: SafeFetchOptions = {}): Pr
           }
           chunks.push(c);
         });
-        res.on('end', () => resolve({ status: res.statusCode ?? 0, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') }));
+        res.on('end', () =>
+          resolve({
+            status: res.statusCode ?? 0,
+            headers: res.headers,
+            body: Buffer.concat(chunks).toString('utf8'),
+          }),
+        );
         res.on('error', reject);
       },
     );

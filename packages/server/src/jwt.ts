@@ -23,7 +23,11 @@ export class Jwt {
     this.key = new TextEncoder().encode(secret);
   }
 
-  async sign(claims: Omit<SessionClaims, 'iat' | 'exp'>, ttlSeconds: number, now = Date.now()): Promise<{ token: string; exp: number }> {
+  async sign(
+    claims: Omit<SessionClaims, 'iat' | 'exp'>,
+    ttlSeconds: number,
+    now = Date.now(),
+  ): Promise<{ token: string; exp: number }> {
     const iat = Math.floor(now / 1000);
     const exp = iat + ttlSeconds;
     const { iss, sub, jti, ...rest } = claims;
@@ -46,7 +50,8 @@ export class Jwt {
       const { payload } = await jwtVerify(m[1]!, this.key, { algorithms: ['HS256'] });
       return { ok: true, claims: payload as unknown as SessionClaims };
     } catch (e) {
-      if (e instanceof errors.JWTExpired) return { ok: false, reason: 'expired', claims: e.payload as Partial<SessionClaims> };
+      if (e instanceof errors.JWTExpired)
+        return { ok: false, reason: 'expired', claims: e.payload as Partial<SessionClaims> };
       return { ok: false, reason: 'invalid' };
     }
   }

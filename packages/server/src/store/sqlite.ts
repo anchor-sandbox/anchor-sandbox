@@ -88,20 +88,26 @@ export class SqliteStore implements Store {
   }
 
   async get<T>(collection: string, id: string): Promise<T | undefined> {
-    const row = this.conn.prepare('SELECT data FROM docs WHERE collection = ? AND id = ?').get(collection, id) as Row | undefined;
+    const row = this.conn
+      .prepare('SELECT data FROM docs WHERE collection = ? AND id = ?')
+      .get(collection, id) as Row | undefined;
     return row ? (JSON.parse(String(row.data)) as T) : undefined;
   }
 
   async list<T>(collection: string, session: string, limit = 500): Promise<T[]> {
     const rows = this.conn
-      .prepare('SELECT data FROM docs WHERE collection = ? AND session = ? ORDER BY created_at DESC, rowid DESC LIMIT ?')
+      .prepare(
+        'SELECT data FROM docs WHERE collection = ? AND session = ? ORDER BY created_at DESC, rowid DESC LIMIT ?',
+      )
       .all(collection, session, limit) as Row[];
     return rows.map((r) => JSON.parse(String(r.data)) as T);
   }
 
   async listAll<T>(collection: string, limit = 5000): Promise<Array<{ session: string; doc: T }>> {
     const rows = this.conn
-      .prepare('SELECT session, data FROM docs WHERE collection = ? ORDER BY created_at DESC, rowid DESC LIMIT ?')
+      .prepare(
+        'SELECT session, data FROM docs WHERE collection = ? ORDER BY created_at DESC, rowid DESC LIMIT ?',
+      )
       .all(collection, limit) as Row[];
     return rows.map((r) => ({ session: String(r.session), doc: JSON.parse(String(r.data)) as T }));
   }
@@ -129,7 +135,9 @@ export class SqliteStore implements Store {
     }
     args.push(opts.limit ?? 5000);
     const rows = this.conn
-      .prepare(`SELECT seq, session, at, kind, data FROM events WHERE ${where.join(' AND ')} ORDER BY seq ASC LIMIT ?`)
+      .prepare(
+        `SELECT seq, session, at, kind, data FROM events WHERE ${where.join(' AND ')} ORDER BY seq ASC LIMIT ?`,
+      )
       .all(...args) as Row[];
     return rows.map((r) => ({
       seq: Number(r.seq),

@@ -9,7 +9,10 @@ import { Faults, IpLimiter } from './faults.ts';
 import { HttpError, sendError } from './http.ts';
 import { redactHeaders, truncate, type HttpLogEntry } from './recorder.ts';
 import type { Session } from './sessions.ts';
+import { controlRoutes } from './routes/control.ts';
+import { interactiveRoutes } from './routes/interactive.ts';
 import { sep10Routes } from './routes/sep10.ts';
+import { sep24Routes } from './routes/sep24.ts';
 import { tomlRoutes } from './routes/toml.ts';
 
 interface Buffered {
@@ -60,9 +63,16 @@ export async function buildApp(ctx: Ctx): Promise<{ app: FastifyInstance; extras
   const limiter = new IpLimiter(ctx.config.limits.requestsPerMinute);
   const binder = new IpBinder();
 
-  await app.register(cors, { origin: '*', exposedHeaders: ['Retry-After'], allowedHeaders: ['Authorization', 'Content-Type', 'X-Sandbox-Session', 'X-Sandbox-Token'] });
+  await app.register(cors, {
+    origin: '*',
+    exposedHeaders: ['Retry-After'],
+    allowedHeaders: ['Authorization', 'Content-Type', 'X-Sandbox-Session', 'X-Sandbox-Token'],
+  });
   await app.register(formbody);
-  await app.register(multipart, { attachFieldsToBody: 'keyValues', limits: { fileSize: 2 * 1024 * 1024, files: 5 } });
+  await app.register(multipart, {
+    attachFieldsToBody: 'keyValues',
+    limits: { fileSize: 2 * 1024 * 1024, files: 5 },
+  });
 
   app.decorateRequest('sandbox', null as never);
 
@@ -77,14 +87,22 @@ export async function buildApp(ctx: Ctx): Promise<{ app: FastifyInstance; extras
         if (s) return s;
       }
     }
-    const q = { ...((req.query as Record<string, unknown>) ?? {}), ...((req.body as Record<string, unknown>) ?? {}) };
-    if (typeof q.account === 'string' && q.account.length > 0 && /^[GMC][A-Z2-7]{55,68}$/.test(q.account)) {
+    const q = {
+      ...((req.query as Record<string, unknown>) ?? {}),
+      ...((req.body as Record<string, unknown>) ?? {}),
+    };
+    if (
+      typeof q.account === 'string' &&
+      q.account.length > 0 &&
+      /^[GMC][A-Z2-7]{55,68}$/.test(q.account)
+    ) {
       return ctx.sessions.forAccount(q.account);
     }
     const sid = req.headers['x-sandbox-session'];
     if (typeof sid === 'string') {
       const s = await ctx.sessions.get(sid);
-      if (s && ctx.sessions.checkToken(s, req.headers['x-sandbox-token'] as string | undefined)) return s;
+      if (s && ctx.sessions.checkToken(s, req.headers['x-sandbox-token'] as string | undefined))
+        return s;
     }
     const bound = binder.sessionFor(req.ip);
     return bound ? ctx.sessions.get(bound) : undefined;
@@ -94,7 +112,10 @@ export async function buildApp(ctx: Ctx): Promise<{ app: FastifyInstance; extras
     req.sandbox = { ip: req.ip, startedAt: Date.now() };
     if (ctx.config.hosted && !limiter.check(req.ip)) {
       req.sandbox.fault = 'hosted rate limit';
-      return reply.code(429).header('retry-after', '60').send({ error: 'Too many requests from your address. Try again in a minute.' });
+      return reply
+        .code(429)
+        .header('retry-after', '60')
+        .send({ error: 'Too many requests from your address. Try again in a minute.' });
     }
   });
 
@@ -103,7 +124,10 @@ export async function buildApp(ctx: Ctx): Promise<{ app: FastifyInstance; extras
     if (s) {
       req.sandbox.session = s;
       await ctx.sessions.touch(s);
-      if (ctx.sessions.isHosted && (req.headers.authorization || (req.query as Record<string, unknown>)?.account)) {
+      if (
+        ctx.sessions.isHosted &&
+        (req.headers.authorization || (req.query as Record<string, unknown>)?.account)
+      ) {
         for (const b of binder.bind(req.ip, s.id)) {
           await ctx.recorder.http(s.id, b.entry);
           if (b.obs) await ctx.recorder.observe(s.id, b.obs);
@@ -118,7 +142,12 @@ export async function buildApp(ctx: Ctx): Promise<{ app: FastifyInstance; extras
   app.addHook('onSend', async (req, reply, payload) => {
     const st = req.sandbox;
     if (!st) return payload;
-    let body = typeof payload === 'string' ? payload : Buffer.isBuffer(payload) ? payload.toString('utf8') : undefined;
+    let body =
+      typeof payload === 'string'
+        ? payload
+        : Buffer.isBuffer(payload)
+          ? payload.toString('utf8')
+          : undefined;
     if (
       req.routeOptions.url === '/sep24/transaction' &&
       reply.statusCode === 200 &&
@@ -152,7 +181,13 @@ export async function buildApp(ctx: Ctx): Promise<{ app: FastifyInstance; extras
       status: reply.statusCode,
       client: `ip:${st.ip}`,
       requestHeaders: redactHeaders(req.headers as Record<string, unknown>),
-      ...(req.body !== undefined ? { requestBody: truncate(typeof req.body === 'string' ? req.body : JSON.stringify(req.body)) } : {}),
+      ...(req.body !== undefined
+        ? {
+            requestBody: truncate(
+              typeof req.body === 'string' ? req.body : JSON.stringify(req.body),
+            ),
+          }
+        : {}),
       responseHeaders: redactHeaders(reply.getHeaders() as Record<string, unknown>),
       ...(st.responseBody !== undefined ? { responseBody: truncate(st.responseBody) } : {}),
       ...(st.decoded !== undefined ? { decoded: st.decoded } : {}),
@@ -169,7 +204,9 @@ export async function buildApp(ctx: Ctx): Promise<{ app: FastifyInstance; extras
           ...(st.account ? { account: st.account } : {}),
           ...(st.txId ? { txId: st.txId } : {}),
           ...(st.expiredToken ? { expiredToken: true } : {}),
-          ...(st.retryAfterSeconds !== undefined && reply.statusCode === 429 ? { retryAfterSeconds: st.retryAfterSeconds } : {}),
+          ...(st.retryAfterSeconds !== undefined && reply.statusCode === 429
+            ? { retryAfterSeconds: st.retryAfterSeconds }
+            : {}),
         }
       : undefined;
     if (st.session) {
@@ -187,15 +224,22 @@ export async function buildApp(ctx: Ctx): Promise<{ app: FastifyInstance; extras
       return reply.code(e.statusCode).send({ error: e.message });
     }
     req.log.error(err);
-    return reply.code(500).send({ error: 'internal error in the sandbox (not a scenario): see the server log' });
+    return reply
+      .code(500)
+      .send({ error: 'internal error in the sandbox (not a scenario): see the server log' });
   });
 
-  app.setNotFoundHandler((req, reply) => reply.code(404).send({ error: `no route ${req.method} ${req.url.split('?')[0]}` }));
+  app.setNotFoundHandler((req, reply) =>
+    reply.code(404).send({ error: `no route ${req.method} ${req.url.split('?')[0]}` }),
+  );
 
   app.get('/health', async () => ({ ok: true, mode: ctx.config.mode }));
 
   await tomlRoutes(app, ctx);
   await sep10Routes(app, ctx);
+  await sep24Routes(app, ctx);
+  await interactiveRoutes(app, ctx);
+  await controlRoutes(app, ctx);
 
   return { app, extras: { faults } };
 }

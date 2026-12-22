@@ -2,6 +2,8 @@ import type { Asset } from '@stellar/stellar-sdk';
 import type { SandboxConfig } from './config.ts';
 import type { Chain } from './chain/types.ts';
 import type { Jwt } from './jwt.ts';
+import type { Processor } from './processor.ts';
+import type { Settlement } from './settlement/types.ts';
 import type { SandboxKeys } from './keys.ts';
 import type { Recorder } from './recorder.ts';
 import type { Sessions } from './sessions.ts';
@@ -28,4 +30,7 @@ export interface Ctx {
   sbx: SbxInfo;
   /** SEP-45 web auth contract, when one is deployed (testnet) or simulated (offline). */
   webAuthContractId: string;
+  settlement: Settlement;
+  /** Set right after the context is built (the processor needs the context). */
+  processor: Processor;
 }

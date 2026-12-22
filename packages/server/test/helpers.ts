@@ -10,7 +10,9 @@ export const HOME = 'localhost:8000';
 /** A fetch that sends requests straight into the Fastify app (no sockets). */
 export function injectFetch(app: FastifyInstance, ip = '127.0.0.1'): typeof fetch {
   return (async (input: string | URL | Request, init?: RequestInit) => {
-    const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
+    const url = new URL(
+      typeof input === 'string' ? input : input instanceof URL ? input.href : input.url,
+    );
     const headers: Record<string, string> = {};
     new Headers(init?.headers).forEach((v, k) => (headers[k] = v));
     const res = await app.inject({
@@ -21,7 +23,8 @@ export function injectFetch(app: FastifyInstance, ip = '127.0.0.1'): typeof fetc
       ...(init?.body !== undefined && init?.body !== null ? { payload: init.body as string } : {}),
     });
     const outHeaders = new Headers();
-    for (const [k, v] of Object.entries(res.headers)) if (v !== undefined) outHeaders.set(k, Array.isArray(v) ? v.join(', ') : String(v));
+    for (const [k, v] of Object.entries(res.headers))
+      if (v !== undefined) outHeaders.set(k, Array.isArray(v) ? v.join(', ') : String(v));
     const noBody = res.statusCode === 204 || res.statusCode === 304;
     return new Response(noBody ? null : res.body, { status: res.statusCode, headers: outHeaders });
   }) as typeof fetch;
@@ -58,7 +61,13 @@ export function wallet(sb: Sandbox, opts: Partial<TestWalletOptions> = {}): Test
   });
 }
 
-export async function json(sb: Sandbox, method: string, url: string, body?: unknown, headers: Record<string, string> = {}) {
+export async function json(
+  sb: Sandbox,
+  method: string,
+  url: string,
+  body?: unknown,
+  headers: Record<string, string> = {},
+) {
   const res = await sb.app.inject({
     method: method as 'GET',
     url,
@@ -71,5 +80,9 @@ export async function json(sb: Sandbox, method: string, url: string, body?: unkn
   } catch {
     parsed = res.body;
   }
-  return { status: res.statusCode, body: parsed as Record<string, unknown> & Record<string, any>, headers: res.headers };
+  return {
+    status: res.statusCode,
+    body: parsed as Record<string, unknown> & Record<string, any>,
+    headers: res.headers,
+  };
 }

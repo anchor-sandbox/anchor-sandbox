@@ -22,7 +22,11 @@ describe.each(targets)('%s store', (_name, url) => {
     expect(await store.get(`${ns}c`, 'a')).toEqual({ n: 1 });
     expect(await store.get(`${ns}c`, 'zzz')).toBeUndefined();
     expect(await store.list(`${ns}c`, 's1')).toEqual([{ n: 2 }, { n: 1 }]);
-    expect((await store.listAll(`${ns}c`)).map((x) => x.session).sort()).toEqual(['s1', 's1', 's2']);
+    expect((await store.listAll(`${ns}c`)).map((x) => x.session).sort()).toEqual([
+      's1',
+      's1',
+      's2',
+    ]);
     await store.put(`${ns}c`, 'a', 's1', { n: 10 });
     expect(await store.get(`${ns}c`, 'a')).toEqual({ n: 10 });
     await store.delete(`${ns}c`, 'a');
@@ -42,7 +46,10 @@ describe.each(targets)('%s store', (_name, url) => {
     await store.append(s, 'obs', { i: 3 }, 3000);
     expect(b).toBeGreaterThan(a);
     expect((await store.events(s)).map((e) => e.data)).toEqual([{ i: 1 }, { i: 2 }, { i: 3 }]);
-    expect((await store.events(s, { kinds: ['obs'] })).map((e) => e.data)).toEqual([{ i: 1 }, { i: 3 }]);
+    expect((await store.events(s, { kinds: ['obs'] })).map((e) => e.data)).toEqual([
+      { i: 1 },
+      { i: 3 },
+    ]);
     expect((await store.events(s, { afterSeq: a })).length).toBe(2);
     expect((await store.events(s, { sinceAt: 2500 })).map((e) => e.data)).toEqual([{ i: 3 }]);
     expect((await store.events(s, { limit: 1 })).length).toBe(1);
