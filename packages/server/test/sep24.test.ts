@@ -235,9 +235,29 @@ describe('SEP-24 payments that do not match', () => {
     await setScenario('successful_withdrawal', 0.01);
     const w = wallet(sb, { mistakes: ['pay_early'] });
     const r = await w.withdraw({ amount: '25', payer: payer(w), timeoutMs: 20_000 });
-    expect(r.transaction.status).toBe('expired');
-    const pays = (await observations()).filter((o) => o.type === 'payment');
+    // The early payment is returned; the second one, made when asked, completes the withdrawal.
+    expect(r.transaction.status).toBe('completed');
+    expect(r.transaction.stellar_transaction_id).toBeTruthy();
+    const obs = await observations();
+    const pays = obs.filter((o) => o.type === 'payment');
+    expect(pays).toHaveLength(2);
     expect(pays[0]).toMatchObject({ matched: true, statusAtReceipt: 'incomplete' });
+    expect(pays[1]).toMatchObject({
+      matched: true,
+      statusAtReceipt: 'pending_user_transfer_start',
+    });
+    expect(pays[1]).not.toHaveProperty('duplicate');
+    const events = (await json(sb, 'GET', '/control/events')).body.events as Array<{
+      kind: string;
+      data: unknown;
+    }>;
+    expect(
+      events.some(
+        (e) =>
+          e.kind === 'payment_returned' &&
+          JSON.stringify(e.data).includes('before the anchor asked'),
+      ),
+    ).toBe(true);
   }, 30_000);
 
   it('uses the amount that arrived when it differs from amount_in', async () => {

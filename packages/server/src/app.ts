@@ -11,6 +11,7 @@ import { redactHeaders, truncate, type HttpLogEntry } from './recorder.ts';
 import type { Session } from './sessions.ts';
 import { controlRoutes } from './routes/control.ts';
 import { interactiveRoutes } from './routes/interactive.ts';
+import { reportRoutes } from './routes/reports.ts';
 import { sep10Routes } from './routes/sep10.ts';
 import { sep12Routes } from './routes/sep12.ts';
 import { sep24Routes } from './routes/sep24.ts';
@@ -246,6 +247,7 @@ export async function buildApp(ctx: Ctx): Promise<{ app: FastifyInstance; extras
   await sep38Routes(app, ctx);
   await interactiveRoutes(app, ctx);
   await controlRoutes(app, ctx);
+  await reportRoutes(app, ctx);
 
   return { app, extras: { faults } };
 }

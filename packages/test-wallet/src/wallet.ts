@@ -430,16 +430,14 @@ export class TestWallet {
         last = tx.status;
         await onChange(tx);
       }
-      if (until(tx)) return tx;
-      if (FINAL.has(tx.status)) {
-        if (this.mistakes.has('poll_after_final')) {
-          for (let i = 0; i < 6; i++) {
-            await this.getTransaction(id).catch(() => undefined);
-            await sleep(200);
-          }
+      if (FINAL.has(tx.status) && this.mistakes.has('poll_after_final')) {
+        // Keeps polling a finished transaction (at the normal pace, so only this rule breaks).
+        for (let i = 0; i < 4; i++) {
+          await sleep(this.opts.pollIntervalMs);
+          await this.getTransaction(id).catch(() => undefined);
         }
-        return tx;
       }
+      if (until(tx) || FINAL.has(tx.status)) return tx;
       await sleep(this.mistakes.has('poll_fast') ? 100 : this.opts.pollIntervalMs);
     }
     if (lastTx) return lastTx;
@@ -510,9 +508,9 @@ export class TestWallet {
 
     if (this.mistakes.has('pay_early')) {
       // Pays as soon as the destination is known, before the user has finished the form.
+      // The anchor returns this payment; the wallet still pays again when asked.
       const early = await this.getTransaction(started.id);
       await pay(early);
-      paid = true;
     }
     await this.completeInteractive(started.url, {
       amount: opts.amount,
