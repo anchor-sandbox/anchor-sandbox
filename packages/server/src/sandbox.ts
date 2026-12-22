@@ -129,7 +129,13 @@ export async function createSandbox(opts: SandboxOptions = {}): Promise<Sandbox>
   let purge: NodeJS.Timeout | undefined;
   if (config.hosted) {
     const ttl = config.limits.sessionTtlHours * 3600_000;
-    purge = setInterval(() => void ctx.sessions.purge(ttl), 10 * 60_000);
+    // A failed purge (for example a database blip) is logged and retried at the next tick
+    // rather than crashing the hosted demo.
+    purge = setInterval(() => {
+      ctx.sessions
+        .purge(ttl)
+        .catch((e: Error) => console.error(`session purge failed, will retry: ${e.message}`));
+    }, 10 * 60_000);
     purge.unref();
     await ctx.sessions.purge(ttl);
   }

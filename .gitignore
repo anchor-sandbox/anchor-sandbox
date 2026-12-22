@@ -16,5 +16,6 @@ test-results/
 apps/web/next-env.d.ts
 packages/cli/web/
 packages/cli/wasm/
+packages/cli/LICENSE
 .DS_Store
 *.tsbuildinfo
