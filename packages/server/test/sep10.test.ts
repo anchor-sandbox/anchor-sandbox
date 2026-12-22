@@ -2,7 +2,14 @@ import { once } from 'node:events';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { decodeJwt } from 'jose';
-import { Keypair, MuxedAccount, Account, Networks, TransactionBuilder, Transaction } from '@stellar/stellar-sdk';
+import {
+  Keypair,
+  MuxedAccount,
+  Account,
+  Networks,
+  TransactionBuilder,
+  Transaction,
+} from '@stellar/stellar-sdk';
 import { afterEach, describe, expect, it } from 'vitest';
 import { FakeChain, HOME, json, offlineSandbox, wallet } from './helpers.ts';
 import type { Sandbox } from '../src/index.ts';
@@ -22,11 +29,23 @@ function sign(xdr: string, ...kps: Keypair[]) {
 
 describe('SEP-1 stellar.toml', () => {
   it('lists every endpoint, the signing key and SBX with open CORS', async () => {
-    sb = await offlineSandbox({ webAuthContractId: 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC' });
+    sb = await offlineSandbox({
+      webAuthContractId: 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC',
+    });
     const res = await sb.app.inject({ method: 'GET', url: '/.well-known/stellar.toml' });
     expect(res.statusCode).toBe(200);
     expect(res.headers['access-control-allow-origin']).toBe('*');
-    for (const key of ['SIGNING_KEY', 'WEB_AUTH_ENDPOINT', 'WEB_AUTH_FOR_CONTRACTS_ENDPOINT', 'WEB_AUTH_CONTRACT_ID', 'KYC_SERVER', 'TRANSFER_SERVER_SEP0024', 'ANCHOR_QUOTE_SERVER', 'NETWORK_PASSPHRASE', 'CURRENCIES']) {
+    for (const key of [
+      'SIGNING_KEY',
+      'WEB_AUTH_ENDPOINT',
+      'WEB_AUTH_FOR_CONTRACTS_ENDPOINT',
+      'WEB_AUTH_CONTRACT_ID',
+      'KYC_SERVER',
+      'TRANSFER_SERVER_SEP0024',
+      'ANCHOR_QUOTE_SERVER',
+      'NETWORK_PASSPHRASE',
+      'CURRENCIES',
+    ]) {
       expect(res.body, key).toContain(key);
     }
     expect(res.body).toContain(sb.ctx.keys.signing.publicKey());
@@ -85,7 +104,12 @@ describe('SEP-10 login', () => {
     ['contract account', 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC', '', /SEP-45/],
     ['missing account', '', '', /account is required/],
     ['garbage account', 'GNOTANACCOUNT', '', /valid G/],
-    ['memo with M account', new MuxedAccount(new Account(Keypair.random().publicKey(), '0'), '7').accountId(), '&memo=5', /muxed/],
+    [
+      'memo with M account',
+      new MuxedAccount(new Account(Keypair.random().publicKey(), '0'), '7').accountId(),
+      '&memo=5',
+      /muxed/,
+    ],
     ['text memo', Keypair.random().publicKey(), '&memo=hello', /64-bit/],
     ['wrong home domain', Keypair.random().publicKey(), '&home_domain=evil.example', /home domain/],
   ])('refuses a challenge request with %s', async (_n, account, extra, msg) => {
@@ -110,7 +134,9 @@ describe('SEP-10 login', () => {
     sb = await offlineSandbox();
     const kp = Keypair.random();
     const ch = await challenge(kp.publicKey());
-    const res = await json(sb, 'POST', '/auth', { transaction: sign(ch.body.transaction, Keypair.random()) });
+    const res = await json(sb, 'POST', '/auth', {
+      transaction: sign(ch.body.transaction, Keypair.random()),
+    });
     expect(res.status).toBe(400);
     expect(res.body.error).toMatch(/invalid challenge/);
   });
@@ -139,7 +165,10 @@ describe('SEP-10 login', () => {
     const foreign = await offlineSandbox();
     const other = await json(foreign, 'GET', `/auth?account=${kp.publicKey()}`);
     await foreign.close();
-    expect((await json(sb, 'POST', '/auth', { transaction: sign(other.body.transaction, kp) })).body.error).toMatch(/unknown challenge/);
+    expect(
+      (await json(sb, 'POST', '/auth', { transaction: sign(other.body.transaction, kp) })).body
+        .error,
+    ).toMatch(/unknown challenge/);
 
     const ch = await challenge(kp.publicKey());
     const tx = TransactionBuilder.fromXDR(ch.body.transaction, Networks.TESTNET) as Transaction;
@@ -164,11 +193,15 @@ describe('SEP-10 login', () => {
       ],
     });
     const one = await challenge(master.publicKey());
-    const weak = await json(sb, 'POST', '/auth', { transaction: sign(one.body.transaction, master) });
+    const weak = await json(sb, 'POST', '/auth', {
+      transaction: sign(one.body.transaction, master),
+    });
     expect(weak.status).toBe(400);
     expect(weak.body.error).toMatch(/threshold/i);
     const two = await challenge(master.publicKey());
-    const strong = await json(sb, 'POST', '/auth', { transaction: sign(two.body.transaction, master, cosigner) });
+    const strong = await json(sb, 'POST', '/auth', {
+      transaction: sign(two.body.transaction, master, cosigner),
+    });
     expect(strong.status).toBe(200);
   });
 
@@ -176,7 +209,9 @@ describe('SEP-10 login', () => {
     const clientKey = Keypair.random();
     const srv = http.createServer((req, res) => {
       res.setHeader('content-type', 'text/plain');
-      res.end(req.url === '/.well-known/stellar.toml' ? `SIGNING_KEY="${clientKey.publicKey()}"\n` : '');
+      res.end(
+        req.url === '/.well-known/stellar.toml' ? `SIGNING_KEY="${clientKey.publicKey()}"\n` : '',
+      );
     });
     srv.listen(0, '127.0.0.1');
     await once(srv, 'listening');
@@ -187,11 +222,22 @@ describe('SEP-10 login', () => {
       const ch = await challenge(kp.publicKey(), `&client_domain=${domain}`);
       expect(ch.status).toBe(200);
       const tx = TransactionBuilder.fromXDR(ch.body.transaction, Networks.TESTNET) as Transaction;
-      expect(tx.operations.some((o) => o.type === 'manageData' && o.name === 'client_domain' && o.source === clientKey.publicKey())).toBe(true);
-      const missing = await json(sb, 'POST', '/auth', { transaction: sign(ch.body.transaction, kp) });
+      expect(
+        tx.operations.some(
+          (o) =>
+            o.type === 'manageData' &&
+            o.name === 'client_domain' &&
+            o.source === clientKey.publicKey(),
+        ),
+      ).toBe(true);
+      const missing = await json(sb, 'POST', '/auth', {
+        transaction: sign(ch.body.transaction, kp),
+      });
       expect(missing.status).toBe(400);
       const ch2 = await challenge(kp.publicKey(), `&client_domain=${domain}`);
-      const ok = await json(sb, 'POST', '/auth', { transaction: sign(ch2.body.transaction, kp, clientKey) });
+      const ok = await json(sb, 'POST', '/auth', {
+        transaction: sign(ch2.body.transaction, kp, clientKey),
+      });
       expect(ok.status).toBe(200);
       expect(decodeJwt(ok.body.token).client_domain).toBe(domain);
     } finally {
@@ -218,12 +264,21 @@ describe('SEP-10 probes (auth_probes scenario)', () => {
   it('a correct wallet refuses every bad challenge, then logs in', async () => {
     sb = await offlineSandbox({ defaultScenario: 'auth_probes' });
     const { refused } = await wallet(sb).login();
-    expect(refused.map((r) => r.check)).toEqual(['sequence', 'signature', 'home_domain', 'network']);
-    const obs = await sb.ctx.recorder.observations('local', 0);
-    expect(obs.filter((o) => o.type === 'challenge').map((o) => (o as { variant: string }).variant)).toEqual([
-      'nonzero_sequence', 'bad_signature', 'wrong_home_domain', 'wrong_network', 'valid',
+    expect(refused.map((r) => r.check)).toEqual([
+      'sequence',
+      'signature',
+      'home_domain',
+      'network',
     ]);
-    expect(obs.filter((o) => o.type === 'challenge_submitted').map((o) => (o as { variant: string }).variant)).toEqual(['valid']);
+    const obs = await sb.ctx.recorder.observations('local', 0);
+    expect(
+      obs.filter((o) => o.type === 'challenge').map((o) => (o as { variant: string }).variant),
+    ).toEqual(['nonzero_sequence', 'bad_signature', 'wrong_home_domain', 'wrong_network', 'valid']);
+    expect(
+      obs
+        .filter((o) => o.type === 'challenge_submitted')
+        .map((o) => (o as { variant: string }).variant),
+    ).toEqual(['valid']);
   });
 
   it.each([
@@ -231,11 +286,16 @@ describe('SEP-10 probes (auth_probes scenario)', () => {
     ['skip_signature_check', 'bad_signature'],
     ['skip_home_domain_check', 'wrong_home_domain'],
     ['trust_server_network', 'wrong_network'],
-  ] as const)('a wallet with %s submits the %s probe and the server records it', async (mistake, variant) => {
-    sb = await offlineSandbox({ defaultScenario: 'auth_probes' });
-    await wallet(sb, { mistakes: [mistake] }).login();
-    const obs = await sb.ctx.recorder.observations('local', 0);
-    const submitted = obs.filter((o) => o.type === 'challenge_submitted' && !(o as { accepted: boolean }).accepted);
-    expect(submitted.map((o) => (o as { variant: string }).variant)).toEqual([variant]);
-  });
+  ] as const)(
+    'a wallet with %s submits the %s probe and the server records it',
+    async (mistake, variant) => {
+      sb = await offlineSandbox({ defaultScenario: 'auth_probes' });
+      await wallet(sb, { mistakes: [mistake] }).login();
+      const obs = await sb.ctx.recorder.observations('local', 0);
+      const submitted = obs.filter(
+        (o) => o.type === 'challenge_submitted' && !(o as { accepted: boolean }).accepted,
+      );
+      expect(submitted.map((o) => (o as { variant: string }).variant)).toEqual([variant]);
+    },
+  );
 });

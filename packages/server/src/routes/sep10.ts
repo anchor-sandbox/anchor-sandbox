@@ -5,7 +5,12 @@ import { fetchClientSigningKey } from '../client-domain.ts';
 import { isLocalDomain } from '../config.ts';
 import type { Ctx } from '../context.ts';
 import { HttpError, badRequest, params, sessionOf } from '../http.ts';
-import { buildChallenge, submittedChallengeIds, validateChallengeRequest, verifySignedChallenge } from '../sep10.ts';
+import {
+  buildChallenge,
+  submittedChallengeIds,
+  validateChallengeRequest,
+  verifySignedChallenge,
+} from '../sep10.ts';
 import type { Session } from '../sessions.ts';
 
 export const DEFAULT_TOKEN_TTL_SECONDS = 3600;
@@ -23,7 +28,12 @@ export interface ChallengeRecord {
 }
 
 /** Pick the next challenge variant for an account: scenario probes first, then valid ones. */
-export async function nextVariant(ctx: Ctx, session: Session, sep: '10' | '45', account: string): Promise<ChallengeVariant> {
+export async function nextVariant(
+  ctx: Ctx,
+  session: Session,
+  sep: '10' | '45',
+  account: string,
+): Promise<ChallengeVariant> {
   const scenario = getScenario(session.config.scenario);
   const probes = (sep === '10' ? scenario.auth?.sep10Probes : scenario.auth?.sep45Probes) ?? [];
   const key = `${sep}:${account}`;
@@ -45,7 +55,14 @@ export function tokenTtl(session: Session): number {
 export async function issueToken(
   ctx: Ctx,
   req: FastifyRequest,
-  input: { sep: '10' | '45'; sub: string; account: string; jti: string; clientDomain?: string; endpoint: string },
+  input: {
+    sep: '10' | '45';
+    sub: string;
+    account: string;
+    jti: string;
+    clientDomain?: string;
+    endpoint: string;
+  },
 ): Promise<string> {
   const session = sessionOf(req);
   const { token, exp } = await ctx.jwt.sign(
@@ -60,7 +77,13 @@ export async function issueToken(
     },
     tokenTtl(session),
   );
-  await ctx.recorder.observe(session.id, { type: 'token_issued', at: Date.now(), sep: input.sep, account: input.account, expiresAt: exp * 1000 });
+  await ctx.recorder.observe(session.id, {
+    type: 'token_issued',
+    at: Date.now(),
+    sep: input.sep,
+    account: input.account,
+    expiresAt: exp * 1000,
+  });
   return token;
 }
 
@@ -91,7 +114,9 @@ export async function sep10Routes(app: FastifyInstance, ctx: Ctx): Promise<void>
       passphrase: ctx.config.networkPassphrase,
       variant,
       ...(q.memo ? { memo: q.memo } : {}),
-      ...(q.client_domain && clientSigningKey ? { clientDomain: q.client_domain, clientSigningKey } : {}),
+      ...(q.client_domain && clientSigningKey
+        ? { clientDomain: q.client_domain, clientSigningKey }
+        : {}),
     });
     const now = Date.now();
     const record: ChallengeRecord = {
@@ -102,11 +127,29 @@ export async function sep10Routes(app: FastifyInstance, ctx: Ctx): Promise<void>
       issuedAt: now,
       expiresAt: now + 900_000,
       ...(q.memo ? { memo: q.memo } : {}),
-      ...(q.client_domain ? { clientDomain: q.client_domain, clientDomainAccount: clientSigningKey } : {}),
+      ...(q.client_domain
+        ? { clientDomain: q.client_domain, clientDomainAccount: clientSigningKey }
+        : {}),
     };
     await ctx.store.put('challenges', built.id, session.id, record);
-    await ctx.recorder.observe(session.id, { type: 'challenge', at: now, sep: '10', account, challengeId: built.id, variant });
-    req.sandbox.decoded = { challenge: { sep: '10', id: built.id, variant, account, memo: q.memo, clientDomain: q.client_domain } };
+    await ctx.recorder.observe(session.id, {
+      type: 'challenge',
+      at: now,
+      sep: '10',
+      account,
+      challengeId: built.id,
+      variant,
+    });
+    req.sandbox.decoded = {
+      challenge: {
+        sep: '10',
+        id: built.id,
+        variant,
+        account,
+        memo: q.memo,
+        clientDomain: q.client_domain,
+      },
+    };
     return { transaction: built.xdr, network_passphrase: built.networkPassphrase };
   });
 
@@ -123,7 +166,8 @@ export async function sep10Routes(app: FastifyInstance, ctx: Ctx): Promise<void>
       record = await ctx.store.get<ChallengeRecord>('challenges', id);
       if (record) break;
     }
-    if (!record || record.sep !== '10') throw badRequest('unknown challenge: request a new one from GET /auth');
+    if (!record || record.sep !== '10')
+      throw badRequest('unknown challenge: request a new one from GET /auth');
 
     if (record.variant !== 'valid') {
       await ctx.recorder.observe(session.id, {
@@ -156,16 +200,31 @@ export async function sep10Routes(app: FastifyInstance, ctx: Ctx): Promise<void>
       });
     } catch (e) {
       await ctx.recorder.observe(session.id, {
-        type: 'challenge_submitted', at: Date.now(), sep: '10', account: record.account, challengeId: record.id, variant: 'valid', accepted: false, reason: (e as Error).message,
+        type: 'challenge_submitted',
+        at: Date.now(),
+        sep: '10',
+        account: record.account,
+        challengeId: record.id,
+        variant: 'valid',
+        accepted: false,
+        reason: (e as Error).message,
       });
       throw badRequest(`invalid challenge: ${(e as Error).message}`);
     }
     // One token per challenge (SEP-10 Token); insertOnce makes replays fail even under races.
-    const fresh = await ctx.store.insertOnce('used_challenges', record.id, session.id, { at: Date.now() });
+    const fresh = await ctx.store.insertOnce('used_challenges', record.id, session.id, {
+      at: Date.now(),
+    });
     if (!fresh) throw badRequest('this challenge has already been used: request a new one');
 
     await ctx.recorder.observe(session.id, {
-      type: 'challenge_submitted', at: Date.now(), sep: '10', account: record.account, challengeId: record.id, variant: 'valid', accepted: true,
+      type: 'challenge_submitted',
+      at: Date.now(),
+      sep: '10',
+      account: record.account,
+      challengeId: record.id,
+      variant: 'valid',
+      accepted: true,
     });
     const sub = verified.memo ? `${verified.account}:${verified.memo}` : verified.account;
     const token = await issueToken(ctx, req, {
@@ -176,7 +235,9 @@ export async function sep10Routes(app: FastifyInstance, ctx: Ctx): Promise<void>
       endpoint: '/auth',
       ...(verified.clientDomain ? { clientDomain: verified.clientDomain } : {}),
     });
-    req.sandbox.decoded = { token: { sub, signers: verified.signers, clientDomain: verified.clientDomain } };
+    req.sandbox.decoded = {
+      token: { sub, signers: verified.signers, clientDomain: verified.clientDomain },
+    };
     return { token };
   });
 }

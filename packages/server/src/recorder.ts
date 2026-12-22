@@ -33,7 +33,9 @@ const MAX_BODY = 16 * 1024;
 
 export function truncate(body: string | undefined): string | undefined {
   if (body === undefined) return undefined;
-  return body.length > MAX_BODY ? `${body.slice(0, MAX_BODY)}\n... (${body.length - MAX_BODY} more bytes)` : body;
+  return body.length > MAX_BODY
+    ? `${body.slice(0, MAX_BODY)}\n... (${body.length - MAX_BODY} more bytes)`
+    : body;
 }
 
 /** Hide token signatures in logged headers; the claims stay readable for the inspector. */
@@ -42,7 +44,8 @@ export function redactHeaders(h: Record<string, unknown>): Record<string, string
   for (const [k, v] of Object.entries(h)) {
     if (v === undefined) continue;
     let s = Array.isArray(v) ? v.join(', ') : String(v);
-    if (k.toLowerCase() === 'authorization') s = s.replace(/^(Bearer\s+[^.]+\.[^.]+)\.[^\s]+$/i, '$1.<signature hidden>');
+    if (k.toLowerCase() === 'authorization')
+      s = s.replace(/^(Bearer\s+[^.]+\.[^.]+)\.[^\s]+$/i, '$1.<signature hidden>');
     if (k.toLowerCase() === 'cookie') s = '<hidden>';
     out[k] = s;
   }
@@ -69,7 +72,13 @@ export class Recorder {
 
   async http(session: string, entry: HttpLogEntry): Promise<void> {
     const seq = await this.store.append(session, 'http', entry, entry.at);
-    this.bus.emit('event', { session, seq, at: entry.at, kind: 'http', data: entry } satisfies LiveEvent);
+    this.bus.emit('event', {
+      session,
+      seq,
+      at: entry.at,
+      kind: 'http',
+      data: entry,
+    } satisfies LiveEvent);
   }
 
   async note(session: string, kind: string, data: Record<string, unknown>): Promise<void> {
@@ -79,7 +88,11 @@ export class Recorder {
   }
 
   async observations(session: string, sinceAt: number): Promise<Observation[]> {
-    const ev = await this.store.events<Observation>(session, { kinds: ['obs'], sinceAt, limit: 50_000 });
+    const ev = await this.store.events<Observation>(session, {
+      kinds: ['obs'],
+      sinceAt,
+      limit: 50_000,
+    });
     return ev.map((e) => e.data);
   }
 }

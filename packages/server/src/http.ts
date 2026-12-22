@@ -35,7 +35,11 @@ export class HttpError extends Error {
   readonly status: number;
   readonly body: Record<string, unknown>;
   readonly headers?: Record<string, string>;
-  constructor(status: number, body: Record<string, unknown> | string, headers?: Record<string, string>) {
+  constructor(
+    status: number,
+    body: Record<string, unknown> | string,
+    headers?: Record<string, string>,
+  ) {
     const b = typeof body === 'string' ? { error: body } : body;
     super(typeof b.error === 'string' ? b.error : `HTTP ${status}`);
     this.status = status;
@@ -99,6 +103,10 @@ export function sendError(reply: FastifyReply, e: HttpError): FastifyReply {
 /** The session of a request that must have one (anything with an account or a token). */
 export function sessionOf(req: FastifyRequest): Session {
   const s = req.sandbox.session;
-  if (!s) throw new HttpError(400, 'cannot tell which sandbox session this request belongs to: pass account or log in first');
+  if (!s)
+    throw new HttpError(
+      400,
+      'cannot tell which sandbox session this request belongs to: pass account or log in first',
+    );
   return s;
 }

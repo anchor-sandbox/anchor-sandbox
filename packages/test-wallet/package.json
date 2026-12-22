@@ -11,7 +11,7 @@
   "scripts": {
     "lint": "eslint src test",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.5.0",

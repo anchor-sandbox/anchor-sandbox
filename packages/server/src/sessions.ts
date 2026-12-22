@@ -1,5 +1,9 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { DEFAULT_CONFIG, type ScenarioId, type SessionScenarioConfig } from '@anchor-sandbox/engine';
+import {
+  DEFAULT_CONFIG,
+  type ScenarioId,
+  type SessionScenarioConfig,
+} from '@anchor-sandbox/engine';
 import { StrKey, extractBaseAddress } from '@stellar/stellar-sdk';
 import type { Store } from './store/index.ts';
 

@@ -57,7 +57,10 @@ export class PostgresStore implements Store {
   }
 
   async get<T>(collection: string, id: string): Promise<T | undefined> {
-    const r = await this.pool.query('SELECT data FROM docs WHERE collection = $1 AND id = $2', [collection, id]);
+    const r = await this.pool.query('SELECT data FROM docs WHERE collection = $1 AND id = $2', [
+      collection,
+      id,
+    ]);
     return r.rows[0]?.data as T | undefined;
   }
 
@@ -82,12 +85,10 @@ export class PostgresStore implements Store {
   }
 
   async append<T>(session: string, kind: string, data: T, at = Date.now()): Promise<number> {
-    const r = await this.pool.query('INSERT INTO events (session, at, kind, data) VALUES ($1, $2, $3, $4) RETURNING seq', [
-      session,
-      at,
-      kind,
-      JSON.stringify(data),
-    ]);
+    const r = await this.pool.query(
+      'INSERT INTO events (session, at, kind, data) VALUES ($1, $2, $3, $4) RETURNING seq',
+      [session, at, kind, JSON.stringify(data)],
+    );
     return Number(r.rows[0].seq);
   }
 
@@ -116,7 +117,10 @@ export class PostgresStore implements Store {
   }
 
   async purgeSessions(cutoff: number, keep: string[] = []): Promise<string[]> {
-    const r = await this.pool.query(`SELECT id FROM docs WHERE collection = 'sessions' AND updated_at < $1`, [cutoff]);
+    const r = await this.pool.query(
+      `SELECT id FROM docs WHERE collection = 'sessions' AND updated_at < $1`,
+      [cutoff],
+    );
     const ids = r.rows.map((row) => row.id as string).filter((id) => !keep.includes(id));
     for (const id of ids) {
       await this.pool.query('DELETE FROM docs WHERE session = $1', [id]);

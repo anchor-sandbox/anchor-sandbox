@@ -25,7 +25,11 @@ export class TestnetChain implements Chain {
     try {
       const a = await this.horizon.loadAccount(account);
       const trustsSbx = a.balances.some(
-        (b) => 'asset_code' in b && b.asset_code === this.sbx.getCode() && 'asset_issuer' in b && b.asset_issuer === this.sbx.getIssuer(),
+        (b) =>
+          'asset_code' in b &&
+          b.asset_code === this.sbx.getCode() &&
+          'asset_issuer' in b &&
+          b.asset_issuer === this.sbx.getIssuer(),
       );
       const native = a.balances.find((b) => b.asset_type === 'native');
       return {
@@ -36,7 +40,10 @@ export class TestnetChain implements Chain {
         ...(native ? { xlmBalance: native.balance } : {}),
       };
     } catch (e) {
-      if ((e as { response?: { status?: number } }).response?.status === 404 || (e as Error).name === 'NotFoundError') {
+      if (
+        (e as { response?: { status?: number } }).response?.status === 404 ||
+        (e as Error).name === 'NotFoundError'
+      ) {
         return { exists: false };
       }
       throw e;

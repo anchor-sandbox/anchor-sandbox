@@ -8,13 +8,22 @@ import { safeFetch } from './net.ts';
  * "Verifying the Client Domain"). Private addresses are refused; loopback is allowed only when
  * the sandbox itself runs on localhost and the client domain is also local.
  */
-export async function fetchClientSigningKey(clientDomain: string, sandboxIsLocal: boolean): Promise<string> {
-  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(clientDomain)) throw new Error('client_domain must be a host name');
+export async function fetchClientSigningKey(
+  clientDomain: string,
+  sandboxIsLocal: boolean,
+): Promise<string> {
+  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(clientDomain))
+    throw new Error('client_domain must be a host name');
   const local = isLocalDomain(clientDomain);
-  if (local && !sandboxIsLocal) throw new Error('client_domain may not be a local address on the hosted sandbox');
+  if (local && !sandboxIsLocal)
+    throw new Error('client_domain may not be a local address on the hosted sandbox');
   const scheme = local ? 'http' : 'https';
-  const res = await safeFetch(`${scheme}://${clientDomain}/.well-known/stellar.toml`, { allowLoopback: local && sandboxIsLocal, timeoutMs: 5000 });
-  if (res.status !== 200) throw new Error(`${clientDomain} answered ${res.status} for stellar.toml`);
+  const res = await safeFetch(`${scheme}://${clientDomain}/.well-known/stellar.toml`, {
+    allowLoopback: local && sandboxIsLocal,
+    timeoutMs: 5000,
+  });
+  if (res.status !== 200)
+    throw new Error(`${clientDomain} answered ${res.status} for stellar.toml`);
   let parsed: Record<string, unknown>;
   try {
     parsed = parse(res.body) as Record<string, unknown>;

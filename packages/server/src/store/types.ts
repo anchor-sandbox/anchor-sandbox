@@ -21,7 +21,10 @@ export interface Store {
   /** Insert only if absent. Returns false if the id already existed (used for one-time nonces). */
   insertOnce<T>(collection: string, id: string, session: string, doc: T): Promise<boolean>;
   append<T>(session: string, kind: string, data: T, at?: number): Promise<number>;
-  events<T>(session: string, opts?: { afterSeq?: number; kinds?: string[]; limit?: number; sinceAt?: number }): Promise<Array<StoredEvent<T>>>;
+  events<T>(
+    session: string,
+    opts?: { afterSeq?: number; kinds?: string[]; limit?: number; sinceAt?: number },
+  ): Promise<Array<StoredEvent<T>>>;
   /** Delete every document and event of sessions last used before `cutoff` (ms). Returns sessions removed. */
   purgeSessions(cutoff: number, keep?: string[]): Promise<string[]>;
 }

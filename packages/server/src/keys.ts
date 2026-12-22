@@ -23,7 +23,10 @@ interface KeyFile {
  * Load keys from explicit secrets, else from <dataDir>/keys.json, else create new ones.
  * These are testnet keys only; the file is written with mode 0600.
  */
-export function loadOrCreateKeys(dataDir: string, secrets: { signing?: string; issuer?: string; distribution?: string }): {
+export function loadOrCreateKeys(
+  dataDir: string,
+  secrets: { signing?: string; issuer?: string; distribution?: string },
+): {
   keys: SandboxKeys;
   created: boolean;
 } {
@@ -52,7 +55,9 @@ export function loadOrCreateKeys(dataDir: string, secrets: { signing?: string; i
   const keys: SandboxKeys = {
     signing: secrets.signing ? Keypair.fromSecret(secrets.signing) : Keypair.random(),
     issuer: secrets.issuer ? Keypair.fromSecret(secrets.issuer) : Keypair.random(),
-    distribution: secrets.distribution ? Keypair.fromSecret(secrets.distribution) : Keypair.random(),
+    distribution: secrets.distribution
+      ? Keypair.fromSecret(secrets.distribution)
+      : Keypair.random(),
   };
   mkdirSync(dataDir, { recursive: true });
   const body: KeyFile = {
