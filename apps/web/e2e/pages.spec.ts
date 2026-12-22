@@ -250,3 +250,50 @@ test('hosted demo: private sessions, fake prefilled customer data', async ({ bro
   await a.close();
   await b.close();
 });
+
+test('every page fits a phone screen without sideways scrolling', async ({ browser }) => {
+  const phone = await browser.newContext({
+    viewport: { width: 360, height: 740 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await phone.newPage();
+  for (const path of [
+    '/',
+    '/inspector',
+    '/scenarios',
+    '/docs',
+    '/report/AAAAAAAAAAAAAAAA',
+    '/interactive/deposit',
+    '/interactive/status',
+  ]) {
+    await page.goto(path);
+    await expect(page.getByTestId('notice')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow, `${path} scrolls sideways by ${overflow}px`).toBeLessThanOrEqual(0);
+  }
+  await phone.close();
+});
+
+test('keyboard: the navigation and the docs contents work without a mouse', async ({ page }) => {
+  await page.goto('/');
+  let reached = false;
+  for (let i = 0; i < 15 && !reached; i++) {
+    await page.keyboard.press('Tab');
+    reached = await page.evaluate(() => document.activeElement?.textContent?.trim() === 'Docs');
+  }
+  expect(reached).toBe(true);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/docs$/);
+
+  const contents = page.getByRole('navigation', { name: 'On this page' });
+  await contents.getByRole('link', { name: 'CI guide' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#ci$/);
+  await expect(page.locator('#ci')).toContainText('anchor-sandbox run');
+  await expect(page.locator('#coverage')).toContainText('71 checks');
+  await expect(page.locator('#magic')).toContainText('10.04');
+});
