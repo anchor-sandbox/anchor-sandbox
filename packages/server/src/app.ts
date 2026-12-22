@@ -61,7 +61,11 @@ class IpBinder {
 export async function buildApp(ctx: Ctx): Promise<{ app: FastifyInstance; extras: AppExtras }> {
   const app = Fastify({
     logger: ctx.config.logLevel === 'debug' ? { level: 'debug' } : false,
-    trustProxy: ctx.config.hosted,
+    // Trust exactly the configured number of proxy hops. A hop count alone is ignored by
+    // Fastify, and `true` would take the client-supplied leftmost X-Forwarded-For entry.
+    ...(ctx.config.trustProxyHops > 0
+      ? { trustProxy: (_addr: string, hop: number) => hop < ctx.config.trustProxyHops }
+      : {}),
     bodyLimit: 1024 * 1024,
   });
   const faults = new Faults();
