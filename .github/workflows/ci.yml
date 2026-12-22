@@ -15,6 +15,7 @@ jobs:
   node:
     name: Lint, typecheck, unit tests, build
     runs-on: ubuntu-latest
+    needs: contracts
     services:
       postgres:
         image: postgres:16
@@ -37,7 +38,18 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      # The npm package bundles the contract Wasm built by the contracts job.
+      - uses: actions/download-artifact@v4
+        with:
+          name: contracts-wasm
+          path: target/wasm32v1-none/release
       - run: pnpm build
+      - name: Pack the npm package
+        run: cd packages/cli && npm pack --pack-destination "$RUNNER_TEMP/pkg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/pkg/*.tgz
 
   contracts:
     name: Contracts (fmt, clippy, test, wasm build)
@@ -81,3 +93,60 @@ jobs:
         with:
           name: playwright-report
           path: apps/web/playwright-report
+
+  action:
+    name: GitHub Action (with the packed CLI)
+    runs-on: ubuntu-latest
+    needs: node
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/pkg
+      - name: Locate the package
+        id: pkg
+        run: echo "path=$(ls "$RUNNER_TEMP"/pkg/anchor-sandbox-*.tgz)" >> "$GITHUB_OUTPUT"
+      - name: A correct wallet passes
+        uses: ./action
+        with:
+          package: ${{ steps.pkg.outputs.path }}
+          working-directory: packages/cli
+          command: node test/fixtures/wallet.ts
+          time-scale: '0.05'
+          report-dir: ${{ runner.temp }}/report-good
+      - name: A wallet that skips /info fails sep24.checks_info
+        id: broken
+        continue-on-error: true
+        uses: ./action
+        with:
+          package: ${{ steps.pkg.outputs.path }}
+          working-directory: packages/cli
+          command: WALLET_MISTAKES=skip_info node test/fixtures/wallet.ts
+          time-scale: '0.05'
+          port: '8001'
+          report-dir: ${{ runner.temp }}/report-broken
+      - name: The broken wallet must have failed exactly that rule
+        run: |
+          test "${{ steps.broken.outcome }}" = "failure"
+          node -e 'const r=require(process.argv[1]); const f=r.results.filter(x=>x.status==="fail").map(x=>x.ruleId); if (JSON.stringify(f)!==JSON.stringify(["sep24.checks_info"])) { console.error("failed rules:", f); process.exit(1); }' "$RUNNER_TEMP/report-broken/report.json"
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t anchor-sandbox:ci .
+      - name: The image starts and serves the sandbox
+        run: |
+          docker run -d --name sandbox -p 8000:8000 anchor-sandbox:ci start --offline
+          for i in $(seq 1 30); do curl -sf http://localhost:8000/health && break; sleep 1; done
+          curl -sf http://localhost:8000/.well-known/stellar.toml | grep -q 'NETWORK_PASSPHRASE="Test SDF Network ; September 2015"'
+          curl -sf http://localhost:8000/inspector | grep -q 'Sandbox, no real money'
+          docker rm -f sandbox

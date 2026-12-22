@@ -144,6 +144,12 @@ export async function createSandbox(opts: SandboxOptions = {}): Promise<Sandbox>
       await app.listen({ host: config.host, port: config.port });
       const addr = app.server.address();
       const port = typeof addr === 'object' && addr ? addr.port : config.port;
+      // Port 0 means "any free port": derived URLs only become known now.
+      if (config.port === 0) {
+        if (config.publicUrl === 'http://localhost:0')
+          config.publicUrl = `http://localhost:${port}`;
+        if (config.homeDomain === 'localhost:0') config.homeDomain = `localhost:${port}`;
+      }
       return `http://${config.host === '0.0.0.0' ? 'localhost' : config.host}:${port}`;
     },
     async close() {

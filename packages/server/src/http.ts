@@ -77,8 +77,9 @@ export interface Authenticated {
 }
 
 /**
- * Require a valid session JWT. Answers 403 {"type":"authentication_required"} like SEP-24
- * when the token is missing, invalid or expired.
+ * Require a valid session JWT. Answers 403 with SEP-24's {"type":"authentication_required"}
+ * and the "error" message that SEP-12 and SEP-38 error bodies carry, when the token is
+ * missing, invalid or expired.
  */
 export async function authenticate(ctx: Ctx, req: FastifyRequest): Promise<Authenticated> {
   const r = await ctx.jwt.verify(req.headers.authorization);
@@ -86,7 +87,10 @@ export async function authenticate(ctx: Ctx, req: FastifyRequest): Promise<Authe
     if (r.reason === 'expired') req.sandbox.expiredToken = true;
     throw new HttpError(403, {
       type: 'authentication_required',
-      ...(r.reason === 'expired' ? { error: 'The session token has expired. Log in again.' } : {}),
+      error:
+        r.reason === 'expired'
+          ? 'The session token has expired. Log in again.'
+          : 'Log in with SEP-10 or SEP-45 and send the token as Authorization: Bearer <token>.',
     });
   }
   const { account, memo } = parseSubject(r.claims.sub);

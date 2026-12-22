@@ -3,6 +3,7 @@ import {
   getScenario,
   isDecimalString,
   isFinal,
+  STATUS_DESCRIPTIONS,
   scenarioForAmount,
 } from '@anchor-sandbox/engine';
 import { timingSafeEqual } from 'node:crypto';
@@ -176,6 +177,23 @@ export async function interactiveRoutes(app: FastifyInstance, ctx: Ctx): Promise
       ...(quote ? { quote } : {}),
     });
     return view(done);
+  });
+
+  /**
+   * Backs more_info_url. Anyone holding the (random) transaction id may read its status, as with
+   * a real anchor's status page; customer details are never included.
+   */
+  app.get('/interactive/api/status', async (req) => {
+    const p = params(req);
+    if (!p.transaction_id) throw badRequest('transaction_id is required');
+    const tx = await ctx.processor.get(p.transaction_id);
+    if (!tx) throw new HttpError(404, 'transaction not found');
+    return {
+      transaction: toSep24(tx, ctx.config.publicUrl),
+      asset: { code: ctx.sbx.code, issuer: ctx.sbx.issuer, id: ctx.sbx.id },
+      mode: ctx.config.mode,
+      status_description: STATUS_DESCRIPTIONS[tx.status],
+    };
   });
 
   app.post('/interactive/api/closed', { config: { logged: true } }, async (req, reply) => {

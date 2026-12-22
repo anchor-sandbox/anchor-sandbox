@@ -1,0 +1,145 @@
+# stellar-anchor-tests 0.6.22, 2026-12-22, against a local testnet sandbox
+# npx stellar-anchor-tests --home-domain http://localhost:4700 --asset-code SBX --seps 38 --sep-config '{"38":{"contexts":["sep31"]}}'
+# The tool accepts only sep6 and sep31 contexts; AnchorSandbox quotes for sep24 only. See docs/SEP_COVERAGE.md.
+
+✔ SEP-1 ‣ TOML Tests ‣ the TOML file exists at ./well-known/stellar.toml
+✔ SEP-38 ‣ TOML Tests ‣ has an ANCHOR_QUOTE_SERVER attribute
+✔ SEP-38 ‣ GET /info ‣ returns a valid info response
+✔ SEP-10 ‣ TOML Tests ‣ has a valid WEB_AUTH_ENDPOINT in the TOML file
+✔ SEP-10 ‣ POST /auth ‣ returns a valid JWT
+✔ SEP-38 ‣ GET /prices ‣ returns a valid response
+✔ SEP-38 ‣ GET /prices ‣ allows off-chain assets as 'sell_asset'
+✖ SEP-38 ‣ GET /prices ‣ specifying delivery method is optional
+  
+  Failure Type:
+  
+    unexpected status code
+    
+  Description:
+  
+    An unexpected status code was included in the response to: 
+    
+    GET http://localhost:4700/sep38/prices?sell_asset=stellar%3ASBX%3AGDLEN3YJNETQOSU2HO5OZNVX5L4TXPFAOKEESJPG2KNW35OINP3IGGSD&buy_asset=iso4217%3AUSD&sell_amount=100
+    
+    Expected: 200
+    Received: 400
+    
+✖ SEP-38 ‣ GET /price ‣ returns a valid response with
+  
+  Failure Type:
+  
+    unexpected status code
+    
+  Description:
+  
+    An unexpected status code was included in the response to: 
+    
+    GET http://localhost:4700/sep38/price?sell_asset=stellar%3ASBX%3AGDLEN3YJNETQOSU2HO5OZNVX5L4TXPFAOKEESJPG2KNW35OINP3IGGSD&buy_asset=iso4217%3AUSD&sell_amount=100&context=sep31&buy_delivery_method=bank_transfer
+    
+    Expected: 200
+    Received: 400
+    
+✖ SEP-38 ‣ GET /price ‣ returned amounts are calculated correctly
+  
+  Failure Type:
+  
+    failed dependency
+    
+  Description:
+  
+    A test dependency failed
+    
+    SEP: 38
+    Group: GET /price
+    Assertion: returns a valid response with
+    
+✖ SEP-38 ‣ GET /price ‣ accepts the 'buy_amount' parameter with
+  
+  Failure Type:
+  
+    failed dependency
+    
+  Description:
+  
+    A test dependency failed
+    
+    SEP: 38
+    Group: GET /price
+    Assertion: returns a valid response with
+    
+✖ SEP-38 ‣ GET /price ‣ specifying delivery method is optional with
+  
+  Failure Type:
+  
+    failed dependency
+    
+  Description:
+  
+    A test dependency failed
+    
+    SEP: 38
+    Group: GET /price
+    Assertion: returns a valid response with
+    
+✔ SEP-38 ‣ POST /quote ‣ requires SEP-10 authentication
+✖ SEP-38 ‣ POST /quote ‣ returns a valid response
+  
+  Failure Type:
+  
+    unexpected status code
+    
+  Description:
+  
+    An unexpected status code was included in the response to: 
+    
+    POST http://localhost:4700/sep38/quote
+    
+    Expected: 201
+    Received: 400
+    
+✖ SEP-38 ‣ POST /quote ‣ quote amounts are correctly calculated
+  
+  Failure Type:
+  
+    failed dependency
+    
+  Description:
+  
+    A test dependency failed
+    
+    SEP: 38
+    Group: POST /quote
+    Assertion: returns a valid response
+    
+✖ SEP-38 ‣ GET /quote ‣ requires SEP-10 authentication
+  
+  Failure Type:
+  
+    missing expected context
+    
+  Description:
+  
+    The following test expected context 'sep38QuoteResponseObj':
+    
+    SEP: 38
+    Group: GET /quote
+    Assertion: requires SEP-10 authentication
+    
+✖ SEP-38 ‣ GET /quote ‣ can fetch an existing quote
+  
+  Failure Type:
+  
+    failed dependency
+    
+  Description:
+  
+    A test dependency failed
+    
+    SEP: 38
+    Group: POST /quote
+    Assertion: returns a valid response
+    
+✔ SEP-38 ‣ GET /quote ‣ returns a 404 for unknown quote IDs
+
+Tests:       9 failed, 9 passed, 18 total
+Time:        0.246s

@@ -131,6 +131,12 @@ test('withdrawal through the hosted popup, followed and finished in the inspecto
   const tx = await wallet.getTransaction(started.id);
   expect(tx.status).toBe('completed');
 
+  // more_info_url opens a status page that needs no login.
+  const statusPage = await context.newPage();
+  await statusPage.goto(tx.more_info_url!);
+  await expect(statusPage.getByTestId('status-view')).toContainText('completed');
+  await statusPage.close();
+
   // Requests from the wallet appear in the live log.
   await page.getByRole('button', { name: 'HTTP', exact: true }).click();
   // Newest first: the first matching entry is this test's request.

@@ -301,3 +301,31 @@ describe('SEP-38 quotes', () => {
     expect(done.message).toMatch(/quote expired/);
   }, 30_000);
 });
+
+describe('more_info_url', () => {
+  it('serves a status page API by transaction id without customer details', async () => {
+    const { offlineSandbox: start, wallet: mk } = await import('./helpers.ts');
+    const sb = await start();
+    try {
+      const w = mk(sb);
+      const s = await w.start('deposit', { amount: '10' });
+      const tx = await w.getTransaction(s.id);
+      const url = new URL(tx.more_info_url!);
+      expect(url.pathname).toBe('/interactive/status');
+      const r = await sb.app.inject({ url: `/interactive/api/status${url.search}` });
+      expect(r.statusCode).toBe(200);
+      expect(r.json()).toMatchObject({
+        transaction: { id: s.id, status: 'incomplete' },
+        mode: 'offline',
+      });
+      expect(r.json().status_description).toMatch(/\w/);
+      expect(JSON.stringify(r.json())).not.toMatch(/first_name|email/);
+      expect(
+        (await sb.app.inject({ url: '/interactive/api/status?transaction_id=nope' })).statusCode,
+      ).toBe(404);
+      expect((await sb.app.inject({ url: '/interactive/api/status' })).statusCode).toBe(400);
+    } finally {
+      await sb.close();
+    }
+  });
+});

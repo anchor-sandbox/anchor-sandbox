@@ -278,7 +278,10 @@ describe('SEP-24 requests', () => {
     expect(
       (await json(sb, 'POST', '/sep24/transactions/deposit/interactive', { asset_code: 'SBX' }))
         .body,
-    ).toEqual({ type: 'authentication_required' });
+    ).toEqual({
+      type: 'authentication_required',
+      error: 'Log in with SEP-10 or SEP-45 and send the token as Authorization: Bearer <token>.',
+    });
     const w = wallet(sb);
     const token = await w.authToken();
     const h = { authorization: `Bearer ${token}` };

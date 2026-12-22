@@ -1,0 +1,46 @@
+name: Live testnet
+
+# Deposits and withdrawals for G... and C... wallets against real Stellar testnet. Kept out of
+# the pull request checks so a testnet outage or reset never blocks a contribution.
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testnet:
+    name: G... and C... deposit and withdrawal on testnet
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.97.0
+        with:
+          targets: wasm32v1-none
+      - uses: Swatinem/rust-cache@v2
+      - name: Install stellar CLI 30.1.0
+        run: |
+          curl -sSfL https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz | tar xz -C /usr/local/bin stellar
+          stellar --version
+      - run: stellar contract build
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Live tests
+        env:
+          ANCHOR_SANDBOX_E2E_RECORD: ${{ runner.temp }}/e2e.jsonl
+        run: pnpm test:testnet
+      - name: Transaction hashes from this run
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/e2e.jsonl" ]; then
+            cat "$RUNNER_TEMP/e2e.jsonl" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No transactions were recorded." >> "$GITHUB_STEP_SUMMARY"
+          fi
