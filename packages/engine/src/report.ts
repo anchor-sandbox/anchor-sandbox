@@ -25,7 +25,12 @@ export interface BuildReportInput {
 
 export function buildReport(input: BuildReportInput): WalletReport {
   const results = grade({ observations: input.observations, now: input.now }, input.rules);
-  const summary: Record<RuleStatus, number> = { pass: 0, fail: 0, not_tested: 0, not_observable: 0 };
+  const summary: Record<RuleStatus, number> = {
+    pass: 0,
+    fail: 0,
+    not_tested: 0,
+    not_observable: 0,
+  };
   for (const r of results) summary[r.status]++;
   const accounts = new Set<string>();
   for (const o of input.observations) {
@@ -49,7 +54,12 @@ export function failedRules(report: WalletReport, only?: readonly string[]): Rul
 }
 
 function xml(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
 }
 
 export function renderJUnit(report: WalletReport): string {
@@ -60,9 +70,18 @@ export function renderJUnit(report: WalletReport): string {
     `  <testsuite name="anchor-sandbox ${xml(report.homeDomain)}" tests="${r.length}" failures="${report.summary.fail}" skipped="${report.summary.not_tested + report.summary.not_observable}" timestamp="${report.createdAt}">`,
   ];
   for (const res of r) {
-    lines.push(`    <testcase classname="${xml(res.ruleId.split('.')[0] ?? 'rule')}" name="${xml(`${res.ruleId}: ${res.title}`)}">`);
-    const body = xml([res.summary, ...res.evidence, `Standard: ${res.standard.sep} ${res.standard.section} ${res.standard.url}`].join('\n'));
-    if (res.status === 'fail') lines.push(`      <failure message="${xml(res.summary)}">${body}</failure>`);
+    lines.push(
+      `    <testcase classname="${xml(res.ruleId.split('.')[0] ?? 'rule')}" name="${xml(`${res.ruleId}: ${res.title}`)}">`,
+    );
+    const body = xml(
+      [
+        res.summary,
+        ...res.evidence,
+        `Standard: ${res.standard.sep} ${res.standard.section} ${res.standard.url}`,
+      ].join('\n'),
+    );
+    if (res.status === 'fail')
+      lines.push(`      <failure message="${xml(res.summary)}">${body}</failure>`);
     else if (res.status === 'not_tested' || res.status === 'not_observable') {
       lines.push(`      <skipped message="${xml(`${res.status}: ${res.summary}`)}"/>`);
     } else lines.push(`      <system-out>${body}</system-out>`);

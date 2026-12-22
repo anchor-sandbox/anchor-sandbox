@@ -20,6 +20,11 @@ import { HttpError, badRequest, params } from '../http.ts';
 import { FEE_FIXED, FEE_RATE, type Quote } from '../processor.ts';
 import { toSep24, type Tx } from '../transactions.ts';
 
+/** Same customer key as SEP-12 uses: the JWT memo, or the muxed account itself. */
+function customerMemo(tx: Tx): string | undefined {
+  return tx.jwtMemo ?? (tx.account.startsWith('M') ? tx.account : undefined);
+}
+
 function sameToken(a: string, b: string | undefined): boolean {
   if (!b) return false;
   const x = Buffer.from(a);
@@ -56,7 +61,7 @@ export async function interactiveRoutes(app: FastifyInstance, ctx: Ctx): Promise
   }
 
   async function view(tx: Tx) {
-    const customer = await customers.find(tx.base, tx.jwtMemo);
+    const customer = await customers.find(tx.base, customerMemo(tx));
     const c = customer ?? {
       fields: {},
       files: [],
@@ -150,7 +155,7 @@ export async function interactiveRoutes(app: FastifyInstance, ctx: Ctx): Promise
     const customer = await customers.upsert({
       session: tx.session,
       account: tx.base,
-      ...(tx.jwtMemo ? { memo: tx.jwtMemo } : {}),
+      ...(customerMemo(tx) ? { memo: customerMemo(tx) } : {}),
       fields,
       scenario,
     });

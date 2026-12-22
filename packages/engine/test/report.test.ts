@@ -9,7 +9,13 @@ const obs: Observation[] = [
 ];
 
 describe('report', () => {
-  const report = buildReport({ id: 'r1', now: T0 + 10_000, mode: 'offline', homeDomain: 'localhost:8000', observations: obs });
+  const report = buildReport({
+    id: 'r1',
+    now: T0 + 10_000,
+    mode: 'offline',
+    homeDomain: 'localhost:8000',
+    observations: obs,
+  });
 
   it('summarises results', () => {
     expect(report.summary.fail).toBe(1); // sep1.discovery: no stellar.toml before /auth
@@ -21,7 +27,14 @@ describe('report', () => {
   });
 
   it('restricts to chosen rules', () => {
-    const r = buildReport({ id: 'r2', now: T0, mode: 'testnet', homeDomain: 'x', observations: obs, rules: ['sep24.checks_info'] });
+    const r = buildReport({
+      id: 'r2',
+      now: T0,
+      mode: 'testnet',
+      homeDomain: 'x',
+      observations: obs,
+      rules: ['sep24.checks_info'],
+    });
     expect(r.results.map((x) => x.ruleId)).toEqual(['sep24.checks_info']);
   });
 
@@ -34,7 +47,13 @@ describe('report', () => {
   });
 
   it('renders escaped, self-contained HTML that labels offline results', () => {
-    const evil = buildReport({ id: '<script>', now: T0, mode: 'offline', homeDomain: '"x"', observations: [] });
+    const evil = buildReport({
+      id: '<script>',
+      now: T0,
+      mode: 'offline',
+      homeDomain: '"x"',
+      observations: [],
+    });
     const html = renderHtml(evil);
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');

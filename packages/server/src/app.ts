@@ -12,7 +12,9 @@ import type { Session } from './sessions.ts';
 import { controlRoutes } from './routes/control.ts';
 import { interactiveRoutes } from './routes/interactive.ts';
 import { sep10Routes } from './routes/sep10.ts';
+import { sep12Routes } from './routes/sep12.ts';
 import { sep24Routes } from './routes/sep24.ts';
+import { sep38Routes } from './routes/sep38.ts';
 import { tomlRoutes } from './routes/toml.ts';
 
 interface Buffered {
@@ -237,7 +239,9 @@ export async function buildApp(ctx: Ctx): Promise<{ app: FastifyInstance; extras
 
   await tomlRoutes(app, ctx);
   await sep10Routes(app, ctx);
+  await sep12Routes(app, ctx);
   await sep24Routes(app, ctx);
+  await sep38Routes(app, ctx);
   await interactiveRoutes(app, ctx);
   await controlRoutes(app, ctx);
 

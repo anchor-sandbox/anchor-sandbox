@@ -80,7 +80,14 @@ const TRANSITIONS: Record<Status, readonly Status[]> = {
     'error',
   ],
   pending_user_transfer_complete: ['pending_external', 'completed', 'refunded', 'error'],
-  pending_external: ['pending_anchor', 'pending_stellar', 'on_hold', 'completed', 'refunded', 'error'],
+  pending_external: [
+    'pending_anchor',
+    'pending_stellar',
+    'on_hold',
+    'completed',
+    'refunded',
+    'error',
+  ],
   pending_anchor: [
     'pending_stellar',
     'pending_external',
@@ -156,8 +163,10 @@ export function nextStatuses(kind: Kind, from: Status): Status[] {
 export const STATUS_DESCRIPTIONS: Record<Status, string> = {
   incomplete: 'Waiting for the user to finish the interactive form.',
   pending_user_transfer_start: 'Waiting for the user to send funds to the anchor.',
-  pending_user_transfer_complete: 'The anchor received the Stellar payment; off-chain funds are ready to collect.',
-  pending_external: 'Submitted to an external network (for example a bank) and awaiting confirmation.',
+  pending_user_transfer_complete:
+    'The anchor received the Stellar payment; off-chain funds are ready to collect.',
+  pending_external:
+    'Submitted to an external network (for example a bank) and awaiting confirmation.',
   pending_anchor: 'The anchor is processing the transaction internally.',
   on_hold: 'Held for additional checks after the anchor received funds.',
   pending_stellar: 'Submitted to the Stellar network, awaiting confirmation.',

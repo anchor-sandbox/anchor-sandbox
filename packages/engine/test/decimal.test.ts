@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { add, cmp, dec, decimalPlaces, div, format, fromUnits, mul, rescale, sub, toUnits } from '../src/decimal.ts';
+import {
+  add,
+  cmp,
+  dec,
+  decimalPlaces,
+  div,
+  format,
+  fromUnits,
+  mul,
+  rescale,
+  sub,
+  toUnits,
+} from '../src/decimal.ts';
 
 describe('decimal', () => {
   it('parses and formats without floating point', () => {

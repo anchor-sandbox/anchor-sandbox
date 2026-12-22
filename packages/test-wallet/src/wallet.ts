@@ -162,6 +162,79 @@ export class TestWallet {
     return t;
   }
 
+  private async kycServer(): Promise<string> {
+    const k = (await this.discover()).KYC_SERVER;
+    if (!k) throw new Error('the anchor has no KYC_SERVER');
+    return k;
+  }
+
+  private async quoteServer(): Promise<string> {
+    const q = (await this.discover()).ANCHOR_QUOTE_SERVER;
+    if (!q) throw new Error('the anchor has no ANCHOR_QUOTE_SERVER');
+    return q;
+  }
+
+  /** SEP-12 GET /customer. */
+  async getCustomer(
+    params: Record<string, string> = {},
+  ): Promise<{
+    id?: string;
+    status: string;
+    fields?: Record<string, unknown>;
+    provided_fields?: Record<string, unknown>;
+    message?: string;
+  }> {
+    const q = new URLSearchParams(params);
+    return this.http.request(`${await this.kycServer()}/customer${q.size ? `?${q}` : ''}`, {
+      token: await this.authToken(),
+    });
+  }
+
+  /** SEP-12 PUT /customer. */
+  async putCustomer(fields: Record<string, string>): Promise<{ id: string }> {
+    return this.http.request(`${await this.kycServer()}/customer`, {
+      method: 'PUT',
+      json: fields,
+      token: await this.authToken(),
+      idempotent: true,
+    });
+  }
+
+  async deleteCustomer(): Promise<void> {
+    await this.http.request(`${await this.kycServer()}/customer/${this.account}`, {
+      method: 'DELETE',
+      token: await this.authToken(),
+      idempotent: true,
+    });
+  }
+
+  /** SEP-38 GET /price. */
+  async price(params: Record<string, string>): Promise<Record<string, unknown>> {
+    return this.http.request(
+      `${await this.quoteServer()}/price?${new URLSearchParams({ context: 'sep24', ...params })}`,
+    );
+  }
+
+  /** SEP-38 POST /quote. */
+  async quote(
+    body: Record<string, string>,
+  ): Promise<{
+    id: string;
+    expires_at: string;
+    sell_amount: string;
+    buy_amount: string;
+    price: string;
+    total_price: string;
+    fee: { total: string; asset: string };
+  }> {
+    return this.http.request(`${await this.quoteServer()}/quote`, {
+      method: 'POST',
+      json: { context: 'sep24', ...body },
+      token: await this.authToken(),
+      idempotent: true,
+    });
+  }
+
   async info(): Promise<Record<string, unknown>> {
     return this.http.request(`${await this.transferServer()}/info`);
   }

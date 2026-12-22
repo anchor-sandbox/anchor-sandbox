@@ -13,12 +13,52 @@ import {
 
 // An independent copy of the intended transition table. If src/status.ts drifts, this test says where.
 const ALLOWED: Record<Status, Status[]> = {
-  incomplete: ['pending_user_transfer_start', 'pending_anchor', 'pending_user', 'pending_trust', 'expired', 'too_small', 'too_large', 'no_market', 'error'],
+  incomplete: [
+    'pending_user_transfer_start',
+    'pending_anchor',
+    'pending_user',
+    'pending_trust',
+    'expired',
+    'too_small',
+    'too_large',
+    'no_market',
+    'error',
+  ],
   pending_user: ['pending_user_transfer_start', 'pending_anchor', 'incomplete', 'expired', 'error'],
-  pending_user_transfer_start: ['pending_user_transfer_complete', 'pending_external', 'pending_anchor', 'on_hold', 'pending_stellar', 'pending_trust', 'expired', 'too_small', 'too_large', 'refunded', 'error'],
+  pending_user_transfer_start: [
+    'pending_user_transfer_complete',
+    'pending_external',
+    'pending_anchor',
+    'on_hold',
+    'pending_stellar',
+    'pending_trust',
+    'expired',
+    'too_small',
+    'too_large',
+    'refunded',
+    'error',
+  ],
   pending_user_transfer_complete: ['pending_external', 'completed', 'refunded', 'error'],
-  pending_external: ['pending_anchor', 'pending_stellar', 'on_hold', 'completed', 'refunded', 'error'],
-  pending_anchor: ['pending_stellar', 'pending_external', 'pending_user_transfer_complete', 'pending_trust', 'pending_user', 'on_hold', 'completed', 'refunded', 'no_market', 'error'],
+  pending_external: [
+    'pending_anchor',
+    'pending_stellar',
+    'on_hold',
+    'completed',
+    'refunded',
+    'error',
+  ],
+  pending_anchor: [
+    'pending_stellar',
+    'pending_external',
+    'pending_user_transfer_complete',
+    'pending_trust',
+    'pending_user',
+    'on_hold',
+    'completed',
+    'refunded',
+    'no_market',
+    'error',
+  ],
   on_hold: ['pending_anchor', 'pending_external', 'pending_stellar', 'refunded', 'error'],
   pending_stellar: ['completed', 'pending_trust', 'pending_anchor', 'error'],
   pending_trust: ['pending_stellar', 'pending_anchor', 'expired', 'refunded', 'error'],
@@ -47,7 +87,8 @@ describe('status machine', () => {
 
   const cases: Array<[Kind, Status, Status, boolean]> = [];
   for (const kind of ['deposit', 'withdrawal'] as const) {
-    for (const from of STATUSES) for (const to of STATUSES) cases.push([kind, from, to, expected(kind, from, to)]);
+    for (const from of STATUSES)
+      for (const to of STATUSES) cases.push([kind, from, to, expected(kind, from, to)]);
   }
 
   it.each(cases)('%s: %s -> %s allowed=%s', (kind, from, to, allowed) => {
@@ -90,7 +131,9 @@ describe('status machine', () => {
 
   it('explains why a change is refused', () => {
     expect(checkTransition('deposit', 'completed', 'error').reason).toMatch(/final/);
-    expect(checkTransition('deposit', 'pending_anchor', 'pending_user_transfer_complete').reason).toMatch(/withdrawal/);
+    expect(
+      checkTransition('deposit', 'pending_anchor', 'pending_user_transfer_complete').reason,
+    ).toMatch(/withdrawal/);
     expect(checkTransition('withdrawal', 'incomplete', 'incomplete').reason).toMatch(/already/);
   });
 });
