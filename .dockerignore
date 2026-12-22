@@ -1,0 +1,17 @@
+**/node_modules
+**/.next
+apps/web/out
+apps/web/test-results
+apps/web/playwright-report
+packages/cli/dist
+packages/cli/web
+packages/cli/wasm
+target
+.git
+.env
+.env.*
+!.env.example
+*.log
+*.sqlite
+*.sqlite-*
+.anchor-sandbox

@@ -40,11 +40,17 @@ ACCOUNT_WASM=target/wasm32v1-none/release/anchor_sandbox_test_account.wasm
 
 echo "==> deployer identity"
 if ! stellar keys address "$IDENTITY" >/dev/null 2>&1; then
-  stellar keys generate "$IDENTITY" --network "$NETWORK" --fund
-else
-  stellar keys fund "$IDENTITY" --network "$NETWORK" >/dev/null 2>&1 || true # already funded is fine
+  stellar keys generate "$IDENTITY" --network "$NETWORK"
 fi
 DEPLOYER=$(stellar keys address "$IDENTITY")
+# Fund the deployer only when testnet does not know it (new key, or after a testnet reset).
+status=$(curl -s -o /dev/null -w '%{http_code}' "https://horizon-testnet.stellar.org/accounts/$DEPLOYER")
+if [ "$status" = "404" ]; then
+  stellar keys fund "$IDENTITY" --network "$NETWORK"
+elif [ "$status" != "200" ]; then
+  echo "Horizon answered $status for the deployer account" >&2
+  exit 1
+fi
 echo "    $DEPLOYER"
 
 LOG=$(mktemp)
@@ -52,22 +58,23 @@ trap 'rm -f "$LOG"' EXIT
 run() { # run a stellar command, keep stderr (it carries the transaction hash) in $LOG
   "$@" 2> >(tee -a "$LOG" >&2)
 }
-last_tx() { grep -oE '[0-9a-f]{64}' "$LOG" | tail -1; }
+# The last transaction hash the stellar CLI printed, or nothing (an upload it skipped has none).
+last_tx() { awk 'match($0, /[0-9a-f]{64}/) { h = substr($0, RSTART, RLENGTH) } END { print h }' "$LOG"; }
 
 echo "==> uploading the web auth contract"
 : >"$LOG"
 WEB_AUTH_HASH=$(run stellar contract upload --wasm "$WEB_AUTH_WASM" --source-account "$IDENTITY" --network "$NETWORK")
-WEB_AUTH_UPLOAD_TX=$(last_tx || true)
+WEB_AUTH_UPLOAD_TX=$(last_tx)
 
 echo "==> deploying the web auth contract (admin: deployer)"
 : >"$LOG"
 WEB_AUTH_ID=$(run stellar contract deploy --wasm-hash "$WEB_AUTH_HASH" --source-account "$IDENTITY" --network "$NETWORK" -- --admin "$DEPLOYER")
-WEB_AUTH_DEPLOY_TX=$(last_tx || true)
+WEB_AUTH_DEPLOY_TX=$(last_tx)
 
 echo "==> uploading the test contract account Wasm"
 : >"$LOG"
 ACCOUNT_HASH=$(run stellar contract upload --wasm "$ACCOUNT_WASM" --source-account "$IDENTITY" --network "$NETWORK")
-ACCOUNT_UPLOAD_TX=$(last_tx || true)
+ACCOUNT_UPLOAD_TX=$(last_tx)
 
 E2E_FILE=$(mktemp)
 if [ "$RUN_E2E" = 1 ]; then

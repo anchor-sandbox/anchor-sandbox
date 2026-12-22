@@ -1,0 +1,68 @@
+name: AnchorSandbox
+description: Run your wallet's tests against a fake SEP anchor that misbehaves on purpose, and fail on chosen rules. Stellar testnet only, unaudited.
+author: AnchorSandbox contributors
+branding:
+  icon: check-square
+  color: purple
+
+inputs:
+  command:
+    description: The command that runs your wallet's tests. It receives ANCHOR_SANDBOX_URL, ANCHOR_SANDBOX_HOME_DOMAIN and ANCHOR_SANDBOX_CONTROL_URL.
+    required: true
+  offline:
+    description: '"true" (default) simulates every payment; "false" settles on Stellar testnet.'
+    default: 'true'
+  scenario:
+    description: Scenario at start. Your tests can change it through the control API.
+    default: successful_deposit
+  time-scale:
+    description: Multiply scenario delays; 0.1 runs them ten times faster.
+    default: '1'
+  fail-on:
+    description: Comma-separated rule ids that fail the step. Empty fails on any failed rule; "none" never fails on rules.
+    default: ''
+  port:
+    description: Port for the sandbox.
+    default: '8000'
+  report-dir:
+    description: Where report.json, report.html and report.junit.xml are written.
+    default: anchor-sandbox-report
+  working-directory:
+    description: Directory to run the command in.
+    default: .
+  package:
+    description: npm package spec or tarball path for the CLI.
+    default: anchor-sandbox@0.1.0
+
+outputs:
+  report-dir:
+    description: Directory with the reports.
+    value: ${{ steps.run.outputs.report-dir }}
+
+runs:
+  using: composite
+  steps:
+    - name: Check Node.js
+      shell: bash
+      run: |
+        node -e 'const [a,b]=process.versions.node.split(".").map(Number); if (a<22||(a===22&&b<18)) { console.error("AnchorSandbox needs Node.js 22.18 or newer: add actions/setup-node before this step."); process.exit(1); }'
+    - name: Run the wallet tests against AnchorSandbox
+      id: run
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        AS_COMMAND: ${{ inputs.command }}
+        AS_OFFLINE: ${{ inputs.offline }}
+        AS_SCENARIO: ${{ inputs.scenario }}
+        AS_TIME_SCALE: ${{ inputs.time-scale }}
+        AS_FAIL_ON: ${{ inputs.fail-on }}
+        AS_PORT: ${{ inputs.port }}
+        AS_REPORT_DIR: ${{ inputs.report-dir }}
+        AS_PACKAGE: ${{ inputs.package }}
+      run: |
+        set -euo pipefail
+        args=(run --port "$AS_PORT" --scenario "$AS_SCENARIO" --time-scale "$AS_TIME_SCALE" --out "$AS_REPORT_DIR" --data-dir "$RUNNER_TEMP/anchor-sandbox")
+        if [ "$AS_OFFLINE" = "true" ]; then args+=(--offline); fi
+        if [ -n "$AS_FAIL_ON" ]; then args+=(--fail-on "$AS_FAIL_ON"); fi
+        echo "report-dir=$AS_REPORT_DIR" >> "$GITHUB_OUTPUT"
+        npx --yes --package "$AS_PACKAGE" anchor-sandbox "${args[@]}" -- bash -c "$AS_COMMAND"

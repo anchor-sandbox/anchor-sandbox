@@ -19,7 +19,6 @@
     "@fastify/cors": "^11.4.3",
     "@fastify/formbody": "^9.0.2",
     "@fastify/multipart": "^10.1.10",
-    "@fastify/static": "^11.0.0",
     "@stellar/stellar-sdk": "17.5.0",
     "fastify": "^5.12.10",
     "jose": "^6.3.1",
