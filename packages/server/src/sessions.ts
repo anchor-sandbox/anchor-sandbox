@@ -130,6 +130,16 @@ export class Sessions {
   }
 
   /** Bind an account to a session. The caller must already have proved control of the account. */
+  /** The session an account is bound to, if any. Never creates one. */
+  async boundTo(address: string): Promise<Session | undefined> {
+    if (!this.hosted) return undefined;
+    const binding = await this.store.get<{ session: string }>(
+      'account_sessions',
+      baseAccount(address),
+    );
+    return binding ? this.get(binding.session) : undefined;
+  }
+
   async claim(session: Session, address: string): Promise<void> {
     const account = baseAccount(address);
     if (!StrKey.isValidEd25519PublicKey(account) && !StrKey.isValidContract(account)) {
