@@ -109,9 +109,22 @@ export const SCENARIOS: readonly Scenario[] = [
     expectedWallet:
       'Opens the interactive URL, polls GET /transaction at a steady interval (or listens for the callback), shows each status, and stops polling at completed.',
     appliesTo: ['deposit'],
-    statusPath: { deposit: ['incomplete', 'pending_user_transfer_start', 'pending_anchor', 'pending_stellar', 'completed'] },
+    statusPath: {
+      deposit: [
+        'incomplete',
+        'pending_user_transfer_start',
+        'pending_anchor',
+        'pending_stellar',
+        'completed',
+      ],
+    },
     standards: [STANDARD.sep24Deposit, STANDARD.sep24Transaction],
-    rules: ['sep1.discovery', 'sep24.checks_info', 'sep24.polling_interval', 'sep24.stops_polling_after_final'],
+    rules: [
+      'sep1.discovery',
+      'sep24.checks_info',
+      'sep24.polling_interval',
+      'sep24.stops_polling_after_final',
+    ],
     transfer: 'complete',
   },
   {
@@ -123,7 +136,15 @@ export const SCENARIOS: readonly Scenario[] = [
     expectedWallet:
       'Waits for pending_user_transfer_start, then sends exactly amount_in to withdraw_anchor_account with withdraw_memo, once, and keeps polling until completed.',
     appliesTo: ['withdrawal'],
-    statusPath: { withdrawal: ['incomplete', 'pending_user_transfer_start', 'pending_anchor', 'pending_external', 'completed'] },
+    statusPath: {
+      withdrawal: [
+        'incomplete',
+        'pending_user_transfer_start',
+        'pending_anchor',
+        'pending_external',
+        'completed',
+      ],
+    },
     standards: [STANDARD.sep24Withdraw],
     rules: [
       'sep24.withdraw_waits_for_transfer_start',
@@ -152,8 +173,10 @@ export const SCENARIOS: readonly Scenario[] = [
     id: 'customer_rejected',
     title: 'Customer rejected',
     category: 'customer',
-    anchorBehaviour: 'SEP-12 answers REJECTED; any transfer moves to error with a message explaining the rejection.',
-    expectedWallet: 'Shows the rejection message to the user and stops polling once the transaction reaches error.',
+    anchorBehaviour:
+      'SEP-12 answers REJECTED; any transfer moves to error with a message explaining the rejection.',
+    expectedWallet:
+      'Shows the rejection message to the user and stops polling once the transaction reaches error.',
     appliesTo: both,
     magicAmount: '10.03',
     statusPath: { deposit: ['incomplete', 'error'], withdrawal: ['incomplete', 'error'] },
@@ -166,8 +189,10 @@ export const SCENARIOS: readonly Scenario[] = [
     id: 'stuck_pending',
     title: 'Stuck pending, then completes',
     category: 'transfer',
-    anchorBehaviour: 'Sits in pending_anchor (deposit) or pending_external (withdrawal) for a long time, then completes.',
-    expectedWallet: 'Keeps polling patiently with a sensible interval and does not give up or show an error.',
+    anchorBehaviour:
+      'Sits in pending_anchor (deposit) or pending_external (withdrawal) for a long time, then completes.',
+    expectedWallet:
+      'Keeps polling patiently with a sensible interval and does not give up or show an error.',
     appliesTo: both,
     magicAmount: '10.04',
     standards: [STANDARD.sep24Statuses],
@@ -192,8 +217,10 @@ export const SCENARIOS: readonly Scenario[] = [
     id: 'on_hold',
     title: 'On hold, then released',
     category: 'transfer',
-    anchorBehaviour: 'After funds arrive the transaction goes on_hold for review, then returns to the normal flow.',
-    expectedWallet: 'Shows the on_hold status and message, keeps polling, and does not treat it as final.',
+    anchorBehaviour:
+      'After funds arrive the transaction goes on_hold for review, then returns to the normal flow.',
+    expectedWallet:
+      'Shows the on_hold status and message, keeps polling, and does not treat it as final.',
     appliesTo: both,
     magicAmount: '10.06',
     standards: [STANDARD.sep24Statuses],
@@ -206,9 +233,19 @@ export const SCENARIOS: readonly Scenario[] = [
     category: 'transfer',
     anchorBehaviour:
       'Checks the destination account on testnet. Without an SBX trustline the deposit waits in pending_trust and continues as soon as the trustline appears.',
-    expectedWallet: 'Detects pending_trust (or checks beforehand), offers to add the SBX trustline, and keeps polling.',
+    expectedWallet:
+      'Detects pending_trust (or checks beforehand), offers to add the SBX trustline, and keeps polling.',
     appliesTo: ['deposit'],
-    statusPath: { deposit: ['incomplete', 'pending_user_transfer_start', 'pending_anchor', 'pending_trust', 'pending_stellar', 'completed'] },
+    statusPath: {
+      deposit: [
+        'incomplete',
+        'pending_user_transfer_start',
+        'pending_anchor',
+        'pending_trust',
+        'pending_stellar',
+        'completed',
+      ],
+    },
     standards: [STANDARD.sep24NoTrust],
     rules: [],
     transfer: 'complete',
@@ -219,7 +256,8 @@ export const SCENARIOS: readonly Scenario[] = [
     category: 'transfer',
     anchorBehaviour:
       'If the destination G... account does not exist, the sandbox creates it with 2.01 XLM, then waits in pending_trust for the SBX trustline.',
-    expectedWallet: 'Notices the new account, adds the SBX trustline, and keeps polling until completed.',
+    expectedWallet:
+      'Notices the new account, adds the SBX trustline, and keeps polling until completed.',
     appliesTo: ['deposit'],
     standards: [STANDARD.sep24NoAccount],
     rules: [],
@@ -229,8 +267,10 @@ export const SCENARIOS: readonly Scenario[] = [
     id: 'amount_too_small',
     title: 'Amount too small',
     category: 'transfer',
-    anchorBehaviour: 'Amounts below min_amount (1 SBX) move the transaction to too_small with a message.',
-    expectedWallet: 'Uses min_amount from GET /info to validate before starting, and handles too_small as final.',
+    anchorBehaviour:
+      'Amounts below min_amount (1 SBX) move the transaction to too_small with a message.',
+    expectedWallet:
+      'Uses min_amount from GET /info to validate before starting, and handles too_small as final.',
     appliesTo: both,
     magicAmount: '0.5',
     statusPath: { deposit: ['incomplete', 'too_small'], withdrawal: ['incomplete', 'too_small'] },
@@ -242,8 +282,10 @@ export const SCENARIOS: readonly Scenario[] = [
     id: 'amount_too_large',
     title: 'Amount too large',
     category: 'transfer',
-    anchorBehaviour: 'Amounts above max_amount (10000 SBX) move the transaction to too_large with a message.',
-    expectedWallet: 'Uses max_amount from GET /info to validate before starting, and handles too_large as final.',
+    anchorBehaviour:
+      'Amounts above max_amount (10000 SBX) move the transaction to too_large with a message.',
+    expectedWallet:
+      'Uses max_amount from GET /info to validate before starting, and handles too_large as final.',
     appliesTo: both,
     magicAmount: '20000',
     statusPath: { deposit: ['incomplete', 'too_large'], withdrawal: ['incomplete', 'too_large'] },
@@ -257,7 +299,8 @@ export const SCENARIOS: readonly Scenario[] = [
     category: 'transfer',
     anchorBehaviour:
       'After funds arrive, refunds them in full. Withdrawal refunds are real SBX payments back to the sender on testnet; deposit refunds are external (bank) payments.',
-    expectedWallet: 'Shows status refunded and the refunds object (amount_refunded, payments), and stops polling.',
+    expectedWallet:
+      'Shows status refunded and the refunds object (amount_refunded, payments), and stops polling.',
     appliesTo: both,
     magicAmount: '10.07',
     statusPath: {
@@ -274,7 +317,8 @@ export const SCENARIOS: readonly Scenario[] = [
     category: 'transfer',
     anchorBehaviour:
       'Refunds part of the funds (a real SBX payment back for withdrawals) and completes the rest; the transaction ends completed with a refunds object.',
-    expectedWallet: 'Shows that the transfer completed for a reduced amount and lists the refund payment.',
+    expectedWallet:
+      'Shows that the transfer completed for a reduced amount and lists the refund payment.',
     appliesTo: both,
     magicAmount: '10.08',
     standards: [STANDARD.sep24Refunds],
@@ -285,11 +329,15 @@ export const SCENARIOS: readonly Scenario[] = [
     id: 'error_message',
     title: 'Error with a message',
     category: 'transfer',
-    anchorBehaviour: 'After funds arrive the transaction moves to error with a human-readable message.',
-    expectedWallet: 'Displays the anchor\'s message verbatim and stops polling.',
+    anchorBehaviour:
+      'After funds arrive the transaction moves to error with a human-readable message.',
+    expectedWallet: "Displays the anchor's message verbatim and stops polling.",
     appliesTo: both,
     magicAmount: '10.09',
-    statusPath: { deposit: ['incomplete', 'pending_user_transfer_start', 'pending_anchor', 'error'], withdrawal: ['incomplete', 'pending_user_transfer_start', 'pending_anchor', 'error'] },
+    statusPath: {
+      deposit: ['incomplete', 'pending_user_transfer_start', 'pending_anchor', 'error'],
+      withdrawal: ['incomplete', 'pending_user_transfer_start', 'pending_anchor', 'error'],
+    },
     standards: [STANDARD.sep24Error],
     rules: ['sep24.shows_error_message', 'sep24.stops_polling_after_final'],
     transfer: 'error',
@@ -300,7 +348,8 @@ export const SCENARIOS: readonly Scenario[] = [
     category: 'payment',
     anchorBehaviour:
       'SEP-38 quotes live for 20 seconds. A withdrawal paid after its quote expired is refunded on testnet; one never paid expires with the quote.',
-    expectedWallet: 'Pays before expires_at, or requests a new quote; shows refunded/expired clearly when it is too late.',
+    expectedWallet:
+      'Pays before expires_at, or requests a new quote; shows refunded/expired clearly when it is too late.',
     appliesTo: both,
     standards: [STANDARD.sep38Quote, STANDARD.sep24Statuses],
     rules: [],
@@ -312,7 +361,8 @@ export const SCENARIOS: readonly Scenario[] = [
     title: 'Slow responses',
     category: 'transport',
     anchorBehaviour: 'Every SEP response is delayed by 2 to 5 seconds.',
-    expectedWallet: 'Uses timeouts long enough for a slow anchor, shows a loading state, and does not fire duplicate requests.',
+    expectedWallet:
+      'Uses timeouts long enough for a slow anchor, shows a loading state, and does not fire duplicate requests.',
     appliesTo: both,
     standards: [STANDARD.sep24Transaction],
     rules: ['sep24.single_payment'],
@@ -324,7 +374,8 @@ export const SCENARIOS: readonly Scenario[] = [
     title: 'Random server errors',
     category: 'transport',
     anchorBehaviour: 'About 30% of SEP requests fail with 500 or 503.',
-    expectedWallet: 'Retries idempotent requests with backoff and never repeats a payment because a poll failed.',
+    expectedWallet:
+      'Retries idempotent requests with backoff and never repeats a payment because a poll failed.',
     appliesTo: both,
     standards: [STANDARD.sep24Transaction],
     rules: ['sep24.single_payment'],
@@ -335,7 +386,8 @@ export const SCENARIOS: readonly Scenario[] = [
     id: 'rate_limited',
     title: 'Rate limiting with Retry-After',
     category: 'transport',
-    anchorBehaviour: 'More than 5 requests in 10 seconds from one client get 429 Too Many Requests with Retry-After: 5.',
+    anchorBehaviour:
+      'More than 5 requests in 10 seconds from one client get 429 Too Many Requests with Retry-After: 5.',
     expectedWallet: 'Waits at least Retry-After seconds before the next request.',
     appliesTo: both,
     standards: [STANDARD.rfc9110RetryAfter],
@@ -347,8 +399,10 @@ export const SCENARIOS: readonly Scenario[] = [
     id: 'token_expires',
     title: 'Login token expires midway',
     category: 'auth',
-    anchorBehaviour: 'Issued JWTs expire after 20 seconds; later calls with the old token get 403 authentication_required.',
-    expectedWallet: 'Notices the 403, logs in again (new SEP-10/45 challenge), and retries the call with the new token.',
+    anchorBehaviour:
+      'Issued JWTs expire after 20 seconds; later calls with the old token get 403 authentication_required.',
+    expectedWallet:
+      'Notices the 403, logs in again (new SEP-10/45 challenge), and retries the call with the new token.',
     appliesTo: both,
     standards: [STANDARD.sep24Auth, STANDARD.sep10Token],
     rules: ['auth.renews_expired_token'],
@@ -360,7 +414,8 @@ export const SCENARIOS: readonly Scenario[] = [
     title: 'Malformed response',
     category: 'transport',
     anchorBehaviour: 'Every other GET /transaction returns a truncated JSON body.',
-    expectedWallet: 'Treats an unparsable response as a temporary failure, keeps the last known status, and retries.',
+    expectedWallet:
+      'Treats an unparsable response as a temporary failure, keeps the last known status, and retries.',
     appliesTo: both,
     standards: [STANDARD.sep24Transaction],
     rules: ['sep24.single_payment'],
@@ -373,7 +428,8 @@ export const SCENARIOS: readonly Scenario[] = [
     category: 'payment',
     anchorBehaviour:
       'A payment whose memo (or muxed id) matches no transaction is returned to the sender on testnet; the transaction keeps waiting and later expires.',
-    expectedWallet: 'Always copies withdraw_memo and withdraw_memo_type exactly. The test wallet can send a wrong memo on purpose to show the bounce.',
+    expectedWallet:
+      'Always copies withdraw_memo and withdraw_memo_type exactly. The test wallet can send a wrong memo on purpose to show the bounce.',
     appliesTo: ['withdrawal'],
     standards: [STANDARD.sep24Withdraw],
     rules: ['sep24.withdraw_exact_memo_and_account'],
@@ -383,8 +439,10 @@ export const SCENARIOS: readonly Scenario[] = [
     id: 'double_payment',
     title: 'Payment sent twice',
     category: 'payment',
-    anchorBehaviour: 'The first matching payment is used; any further payment for the same transaction is returned to the sender.',
-    expectedWallet: 'Sends exactly one payment per withdrawal, even after timeouts or app restarts.',
+    anchorBehaviour:
+      'The first matching payment is used; any further payment for the same transaction is returned to the sender.',
+    expectedWallet:
+      'Sends exactly one payment per withdrawal, even after timeouts or app restarts.',
     appliesTo: ['withdrawal'],
     standards: [STANDARD.sep24Withdraw],
     rules: ['sep24.single_payment'],
@@ -406,8 +464,10 @@ export const SCENARIOS: readonly Scenario[] = [
     id: 'popup_closed',
     title: 'User closes the popup early',
     category: 'transfer',
-    anchorBehaviour: 'The hosted page records that it was closed before the form was finished; the transaction stays incomplete and then expires.',
-    expectedWallet: 'Copes with the popup closing without a callback, shows the transaction as incomplete, and stops polling at expired.',
+    anchorBehaviour:
+      'The hosted page records that it was closed before the form was finished; the transaction stays incomplete and then expires.',
+    expectedWallet:
+      'Copes with the popup closing without a callback, shows the transaction as incomplete, and stops polling at expired.',
     appliesTo: both,
     magicAmount: '10.10',
     statusPath: { deposit: ['incomplete', 'expired'], withdrawal: ['incomplete', 'expired'] },
@@ -421,7 +481,8 @@ export const SCENARIOS: readonly Scenario[] = [
     category: 'auth',
     anchorBehaviour:
       'Serves deliberately bad challenges before a good one: SEP-10 with a non-zero sequence number, a bad server signature, a wrong home domain and the wrong network; SEP-45 with a wrong contract, a bad server signature and the wrong network.',
-    expectedWallet: 'Refuses every bad challenge (does not sign or submit it), then logs in with the valid one.',
+    expectedWallet:
+      'Refuses every bad challenge (does not sign or submit it), then logs in with the valid one.',
     appliesTo: both,
     standards: [STANDARD.sep10Challenge, STANDARD.sep45Abstract],
     rules: [
@@ -462,7 +523,9 @@ export function scenarioForAmount(amount: string | undefined): Scenario | undefi
   if (!amount) return undefined;
   const norm = normaliseAmount(amount);
   if (norm === undefined) return undefined;
-  return SCENARIOS.find((s) => s.magicAmount !== undefined && normaliseAmount(s.magicAmount) === norm);
+  return SCENARIOS.find(
+    (s) => s.magicAmount !== undefined && normaliseAmount(s.magicAmount) === norm,
+  );
 }
 
 function normaliseAmount(amount: string): string | undefined {

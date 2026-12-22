@@ -21,7 +21,8 @@ export function pow10(n: number): bigint {
 export function dec(value: string | bigint | number): Dec {
   if (typeof value === 'bigint') return { units: value, scale: 0 };
   if (typeof value === 'number') {
-    if (!Number.isSafeInteger(value)) throw new TypeError('only safe integers may be passed as numbers');
+    if (!Number.isSafeInteger(value))
+      throw new TypeError('only safe integers may be passed as numbers');
     return { units: BigInt(value), scale: 0 };
   }
   const s = value.trim();
@@ -140,7 +141,8 @@ export function format(a: Dec, fixed?: number): string {
 /** Convert a decimal string to Stellar stroops-style integer units (default 7 decimals). */
 export function toUnits(value: string, decimals = 7): bigint {
   const d = dec(value);
-  if (d.scale > decimals) throw new RangeError(`"${value}" has more than ${decimals} decimal places`);
+  if (d.scale > decimals)
+    throw new RangeError(`"${value}" has more than ${decimals} decimal places`);
   return rescale(d, decimals).units;
 }
 

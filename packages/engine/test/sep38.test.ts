@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { add, dec, format, mul, sub, cmp } from '../src/decimal.ts';
-import { QuoteError, checkFormulas, indicativePrice, priceFromBuy, priceFromSell, type QuoteAsset } from '../src/sep38.ts';
+import {
+  QuoteError,
+  checkFormulas,
+  indicativePrice,
+  priceFromBuy,
+  priceFromSell,
+  type QuoteAsset,
+} from '../src/sep38.ts';
 
 const USD: QuoteAsset = { id: 'iso4217:USD', decimals: 2, usdValue: '1' };
 const EUR: QuoteAsset = { id: 'iso4217:EUR', decimals: 2, usdValue: '1.08' };
@@ -43,15 +50,34 @@ describe('SEP-38 arithmetic', () => {
       [SBX, USD],
       [SBX, EUR],
     ];
-    const amounts = ['1', '1.37', '9.99', '10', '33.33', '100', '250.5', '999.99', '1234.56', '9999'];
+    const amounts = [
+      '1',
+      '1.37',
+      '9.99',
+      '10',
+      '33.33',
+      '100',
+      '250.5',
+      '999.99',
+      '1234.56',
+      '9999',
+    ];
     for (const [sell, buy] of pairs) {
       for (const a of amounts) {
         const s = priceFromSell(sell, buy, a);
-        expect(checkFormulas(s, sell.decimals), `sell ${a} ${sell.id}->${buy.id}`).toEqual({ totalOk: true, priceOk: true });
+        expect(checkFormulas(s, sell.decimals), `sell ${a} ${sell.id}->${buy.id}`).toEqual({
+          totalOk: true,
+          priceOk: true,
+        });
         const b = priceFromBuy(sell, buy, a);
-        expect(checkFormulas(b, sell.decimals), `buy ${a} ${sell.id}->${buy.id}`).toEqual({ totalOk: true, priceOk: true });
+        expect(checkFormulas(b, sell.decimals), `buy ${a} ${sell.id}->${buy.id}`).toEqual({
+          totalOk: true,
+          priceOk: true,
+        });
         // The anchor is never short: what the buyer pays covers the net amount plus the fee.
-        expect(cmp(dec(b.sell_amount), add(mul(dec(b.price), dec(b.buy_amount)), dec('0'))) >= 0).toBe(true);
+        expect(
+          cmp(dec(b.sell_amount), add(mul(dec(b.price), dec(b.buy_amount)), dec('0'))) >= 0,
+        ).toBe(true);
         expect(cmp(sub(dec(b.sell_amount), dec(b.fee.total)), dec('0')) > 0).toBe(true);
       }
     }

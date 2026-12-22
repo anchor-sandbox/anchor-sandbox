@@ -1,12 +1,41 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG, SCENARIOS, SCENARIO_IDS, getScenario, isScenarioId, resolveTransferScenario, scaled, scenarioForAmount } from '../src/scenarios.ts';
+import {
+  DEFAULT_CONFIG,
+  SCENARIOS,
+  SCENARIO_IDS,
+  getScenario,
+  isScenarioId,
+  resolveTransferScenario,
+  scaled,
+  scenarioForAmount,
+} from '../src/scenarios.ts';
 import { getRule } from '../src/grading.ts';
 
 const REQUIRED = [
-  'successful_deposit', 'successful_withdrawal', 'needs_more_info', 'customer_rejected', 'stuck_pending',
-  'deposit_expires', 'on_hold', 'missing_trustline', 'account_missing', 'amount_too_small', 'amount_too_large',
-  'full_refund', 'partial_refund', 'error_message', 'quote_expires', 'slow_responses', 'random_errors',
-  'rate_limited', 'token_expires', 'malformed_response', 'wrong_memo', 'double_payment', 'wrong_network', 'popup_closed',
+  'successful_deposit',
+  'successful_withdrawal',
+  'needs_more_info',
+  'customer_rejected',
+  'stuck_pending',
+  'deposit_expires',
+  'on_hold',
+  'missing_trustline',
+  'account_missing',
+  'amount_too_small',
+  'amount_too_large',
+  'full_refund',
+  'partial_refund',
+  'error_message',
+  'quote_expires',
+  'slow_responses',
+  'random_errors',
+  'rate_limited',
+  'token_expires',
+  'malformed_response',
+  'wrong_memo',
+  'double_payment',
+  'wrong_network',
+  'popup_closed',
 ];
 
 describe('scenarios', () => {
@@ -21,7 +50,8 @@ describe('scenarios', () => {
     expect(s.anchorBehaviour.length).toBeGreaterThan(20);
     expect(s.expectedWallet.length).toBeGreaterThan(20);
     expect(s.standards.length).toBeGreaterThan(0);
-    for (const r of s.rules) expect(getRule(r), `${s.id} references unknown rule ${r}`).toBeDefined();
+    for (const r of s.rules)
+      expect(getRule(r), `${s.id} references unknown rule ${r}`).toBeDefined();
   });
 
   it('magic amounts are unique and resolve', () => {
@@ -36,8 +66,12 @@ describe('scenarios', () => {
   });
 
   it('a magic amount wins over the session scenario', () => {
-    expect(resolveTransferScenario({ ...DEFAULT_CONFIG, scenario: 'on_hold' }, '10.09').id).toBe('error_message');
-    expect(resolveTransferScenario({ ...DEFAULT_CONFIG, scenario: 'on_hold' }, '12').id).toBe('on_hold');
+    expect(resolveTransferScenario({ ...DEFAULT_CONFIG, scenario: 'on_hold' }, '10.09').id).toBe(
+      'error_message',
+    );
+    expect(resolveTransferScenario({ ...DEFAULT_CONFIG, scenario: 'on_hold' }, '12').id).toBe(
+      'on_hold',
+    );
     expect(resolveTransferScenario(DEFAULT_CONFIG).id).toBe('successful_deposit');
   });
 

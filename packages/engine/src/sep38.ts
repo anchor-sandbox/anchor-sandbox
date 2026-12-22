@@ -33,7 +33,11 @@ export interface PriceResult {
   total_price: string;
   sell_amount: string;
   buy_amount: string;
-  fee: { total: string; asset: string; details: Array<{ name: string; description?: string; amount: string }> };
+  fee: {
+    total: string;
+    asset: string;
+    details: Array<{ name: string; description?: string; amount: string }>;
+  };
 }
 
 export class QuoteError extends Error {
@@ -56,7 +60,11 @@ function feeFor(sellAmount: Dec, sell: QuoteAsset, schedule: FeeSchedule): Dec {
 function breakdown(fixed: Dec, total: Dec, sell: QuoteAsset, schedule: FeeSchedule) {
   const service = sub(total, fixed);
   return [
-    { name: 'Network fee', description: 'Fixed fee per conversion (sandbox).', amount: format(fixed, sell.decimals) },
+    {
+      name: 'Network fee',
+      description: 'Fixed fee per conversion (sandbox).',
+      amount: format(fixed, sell.decimals),
+    },
     {
       name: 'Service fee',
       description: `${format(mul(dec(schedule.rate), dec(100)))}% of the sell amount (sandbox).`,
@@ -65,7 +73,14 @@ function breakdown(fixed: Dec, total: Dec, sell: QuoteAsset, schedule: FeeSchedu
   ];
 }
 
-function result(sell: QuoteAsset, buy: QuoteAsset, S: Dec, B: Dec, F: Dec, schedule: FeeSchedule): PriceResult {
+function result(
+  sell: QuoteAsset,
+  buy: QuoteAsset,
+  S: Dec,
+  B: Dec,
+  F: Dec,
+  schedule: FeeSchedule,
+): PriceResult {
   if (cmp(B, dec('0')) <= 0) throw new QuoteError('amount is too small to cover the fee');
   const fixed = rescale(dec(schedule.fixed), sell.decimals, 'up');
   return {
@@ -73,15 +88,25 @@ function result(sell: QuoteAsset, buy: QuoteAsset, S: Dec, B: Dec, F: Dec, sched
     total_price: format(div(S, B, PRICE_DECIMALS, 'half-up')),
     sell_amount: format(S, sell.decimals),
     buy_amount: format(B, buy.decimals),
-    fee: { total: format(F, sell.decimals), asset: sell.id, details: breakdown(fixed, F, sell, schedule) },
+    fee: {
+      total: format(F, sell.decimals),
+      asset: sell.id,
+      details: breakdown(fixed, F, sell, schedule),
+    },
   };
 }
 
 /** Price when the client fixes how much it sells. */
-export function priceFromSell(sell: QuoteAsset, buy: QuoteAsset, sellAmount: string, schedule: FeeSchedule = DEFAULT_FEE): PriceResult {
+export function priceFromSell(
+  sell: QuoteAsset,
+  buy: QuoteAsset,
+  sellAmount: string,
+  schedule: FeeSchedule = DEFAULT_FEE,
+): PriceResult {
   const S = dec(sellAmount);
   if (cmp(S, dec('0')) <= 0) throw new QuoteError('sell_amount must be positive');
-  if (S.scale > sell.decimals) throw new QuoteError(`sell_amount has more than ${sell.decimals} decimals`);
+  if (S.scale > sell.decimals)
+    throw new QuoteError(`sell_amount has more than ${sell.decimals} decimals`);
   const F = feeFor(S, sell, schedule);
   const { num, den } = rate(sell, buy);
   // B = (S - F) * usd(sell) / usd(buy), rounded down so the anchor never over-delivers.
@@ -90,15 +115,26 @@ export function priceFromSell(sell: QuoteAsset, buy: QuoteAsset, sellAmount: str
 }
 
 /** Price when the client fixes how much it buys. */
-export function priceFromBuy(sell: QuoteAsset, buy: QuoteAsset, buyAmount: string, schedule: FeeSchedule = DEFAULT_FEE): PriceResult {
+export function priceFromBuy(
+  sell: QuoteAsset,
+  buy: QuoteAsset,
+  buyAmount: string,
+  schedule: FeeSchedule = DEFAULT_FEE,
+): PriceResult {
   const B = dec(buyAmount);
   if (cmp(B, dec('0')) <= 0) throw new QuoteError('buy_amount must be positive');
-  if (B.scale > buy.decimals) throw new QuoteError(`buy_amount has more than ${buy.decimals} decimals`);
+  if (B.scale > buy.decimals)
+    throw new QuoteError(`buy_amount has more than ${buy.decimals} decimals`);
   const { num, den } = rate(sell, buy);
   // Sell units needed before fees: N = B * usd(buy) / usd(sell), rounded up so the anchor is never short.
   const N = div(mul(B, den), num, sell.decimals, 'up');
   // Gross sell amount covering the fee: S = (N + fixed) / (1 - rate), rounded up.
-  const S = div(add(N, dec(schedule.fixed)), sub(dec('1'), dec(schedule.rate)), sell.decimals, 'up');
+  const S = div(
+    add(N, dec(schedule.fixed)),
+    sub(dec('1'), dec(schedule.rate)),
+    sell.decimals,
+    'up',
+  );
   const F = sub(S, N);
   return result(sell, buy, S, B, F, schedule);
 }
@@ -110,7 +146,10 @@ export function indicativePrice(sellAsset: QuoteAsset, asset: QuoteAsset): strin
 }
 
 /** Check a published price against both SEP-38 formulas. Used by tests and the inspector. */
-export function checkFormulas(r: PriceResult, sellDecimals: number): { totalOk: boolean; priceOk: boolean } {
+export function checkFormulas(
+  r: PriceResult,
+  sellDecimals: number,
+): { totalOk: boolean; priceOk: boolean } {
   const S = dec(r.sell_amount);
   const B = dec(r.buy_amount);
   const F = dec(r.fee.total);
