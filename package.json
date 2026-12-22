@@ -1,0 +1,30 @@
+{
+  "name": "anchor-sandbox-monorepo",
+  "private": true,
+  "description": "A fake SEP anchor that misbehaves on purpose, settles on Stellar testnet, and grades how well a wallet copes.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "node packages/cli/src/bin.ts start",
+    "build": "pnpm -r --filter=!anchor-sandbox-monorepo run build",
+    "lint": "pnpm -r run lint",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "e2e": "pnpm --filter @anchor-sandbox/web run e2e",
+    "test:testnet": "pnpm --filter @anchor-sandbox/server run test:testnet",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.39.5",
+    "prettier": "^3.6.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@anchor-sandbox/engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Transaction state machine, scenarios and grading rules for AnchorSandbox. No network code.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}
