@@ -1,0 +1,33 @@
+{
+  "name": "@anchor-sandbox/server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AnchorSandbox SEP endpoints (1, 10, 12, 24, 38, 45) with testnet settlement.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --exclude 'test/testnet/**'",
+    "test:testnet": "vitest run test/testnet"
+  },
+  "dependencies": {
+    "@anchor-sandbox/engine": "workspace:*",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/formbody": "^9.0.2",
+    "@fastify/multipart": "^10.1.10",
+    "@fastify/static": "^11.0.0",
+    "@stellar/stellar-sdk": "17.5.0",
+    "fastify": "^5.12.10",
+    "jose": "^6.3.1",
+    "smol-toml": "^1.9.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@anchor-sandbox/test-wallet": "workspace:*",
+    "@types/pg": "^8.15.0"
+  }
+}
