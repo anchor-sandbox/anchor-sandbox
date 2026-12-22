@@ -8,11 +8,13 @@ import {
   StrKey,
   Transaction,
   TransactionBuilder,
+  hash,
   nativeToScVal,
   rpc,
   scValToNative,
   xdr,
 } from '@stellar/stellar-sdk';
+import { randomBytes } from 'node:crypto';
 import type { IncomingPayment, SentPayment } from '../chain/types.ts';
 import type { Store } from '../store/index.ts';
 import type { SendInput, Settlement, SetupReport } from './types.ts';
@@ -33,6 +35,10 @@ export interface TestnetSettlementOptions {
   store: Store;
   pollMs?: number;
   log?: (msg: string) => void;
+  /** Web auth contract to use; checked on setup. */
+  webAuthContractId?: string;
+  /** Compiled web auth contract, deployed on setup when no usable contract is configured. */
+  webAuthWasm?: Uint8Array;
 }
 
 /** Real settlement on Stellar testnet: SBX payments out, SAC transfer events in. */
@@ -93,7 +99,7 @@ export class TestnetSettlement implements Settlement {
     src: Keypair,
     build: (b: TransactionBuilder) => TransactionBuilder,
     opts: { soroban?: boolean } = {},
-  ): Promise<{ hash: string; ledger: number }> {
+  ): Promise<{ hash: string; ledger: number; returnValue?: xdr.ScVal }> {
     for (let attempt = 1; attempt <= 4; attempt++) {
       const acc = await this.account(src, attempt > 1);
       let tx: Transaction = build(
@@ -121,7 +127,11 @@ export class TestnetSettlement implements Settlement {
         this.seq.delete(src.publicKey());
         throw new Error(`transaction ${sent.hash} ${res.status}`);
       }
-      return { hash: sent.hash, ledger: res.ledger };
+      return {
+        hash: sent.hash,
+        ledger: res.ledger,
+        ...(res.returnValue ? { returnValue: res.returnValue } : {}),
+      };
     }
     throw new Error('could not submit transaction');
   }
@@ -179,10 +189,73 @@ export class TestnetSettlement implements Settlement {
         );
         steps.push(`deployed the SBX Stellar Asset Contract ${this.o.sbxContractId}`);
       }
+      const webAuthContractId = await this.ensureWebAuth(steps);
       if (steps.length === 0)
-        steps.push('testnet accounts, SBX and its contract were already set up');
-      return { steps };
+        steps.push('testnet accounts, SBX and its contracts were already set up');
+      return { steps, ...(webAuthContractId ? { webAuthContractId } : {}) };
     });
+  }
+
+  /**
+   * Use the configured web auth contract if it exists on testnet; otherwise reuse the one this
+   * sandbox deployed earlier, or deploy one from the bundled Wasm (admin: the signing key).
+   * Testnet is reset from time to time, so existence is checked on every start.
+   */
+  private async ensureWebAuth(steps: string[]): Promise<string | undefined> {
+    const candidates = [
+      this.o.webAuthContractId,
+      (await this.o.store.get<{ id: string }>('kv', 'web_auth_contract'))?.id,
+    ].filter((x): x is string => Boolean(x));
+    for (const id of candidates) {
+      if (await this.contractExists(id)) {
+        await this.submit(
+          this.o.signing,
+          (b) =>
+            b.addOperation(
+              Operation.invokeContractFunction({ contract: id, function: 'extend_ttl', args: [] }),
+            ),
+          { soroban: true },
+        ).catch(() => undefined);
+        return id;
+      }
+      steps.push(`web auth contract ${id} is not on testnet (testnet may have been reset)`);
+    }
+    if (!this.o.webAuthWasm) {
+      steps.push('SEP-45 disabled: no web auth contract Wasm was found to deploy');
+      return undefined;
+    }
+    const wasm = this.o.webAuthWasm;
+    await this.submit(
+      this.o.signing,
+      (b) => b.addOperation(Operation.uploadContractWasm({ wasm })),
+      { soroban: true },
+    );
+    const wasmHash = hash(Buffer.from(wasm));
+    const signer = new Address(this.o.signing.publicKey());
+    const deployed = await this.submit(
+      this.o.signing,
+      (b) =>
+        b.addOperation(
+          Operation.createCustomContract({
+            address: signer,
+            wasmHash,
+            salt: randomBytes(32),
+            constructorArgs: [signer.toScVal()],
+          }),
+        ),
+      { soroban: true },
+    );
+    const id = deployed.returnValue
+      ? Address.fromScVal(deployed.returnValue).toString()
+      : undefined;
+    if (!id) throw new Error('web auth contract deployment returned no address');
+    await this.o.store.put('kv', 'web_auth_contract', 'system', {
+      id,
+      tx: deployed.hash,
+      wasmHash: Buffer.from(wasmHash).toString('hex'),
+    });
+    steps.push(`deployed the SEP-45 web auth contract ${id} (transaction ${deployed.hash})`);
+    return id;
   }
 
   async send(input: SendInput): Promise<SentPayment> {

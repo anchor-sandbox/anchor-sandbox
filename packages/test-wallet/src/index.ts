@@ -5,3 +5,5 @@ export { AnchorError } from './http.ts';
 export { fetchToml, baseUrlFor, type AnchorToml } from './toml.ts';
 export * from './payments.ts';
 export * from './transfers.ts';
+export * from './sep45.ts';
+export * from './contract-account.ts';

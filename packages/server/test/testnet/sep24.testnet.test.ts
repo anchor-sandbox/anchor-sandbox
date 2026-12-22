@@ -8,9 +8,9 @@ import { appendFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Keypair, Networks } from '@stellar/stellar-sdk';
-import { TestnetAccount } from '@anchor-sandbox/test-wallet';
+import { TestnetAccount, TestnetContractAccount } from '@anchor-sandbox/test-wallet';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createSandbox, type Sandbox } from '../../src/index.ts';
+import { createSandbox, findWasm, type Sandbox } from '../../src/index.ts';
 import { HOME, json, wallet } from '../helpers.ts';
 
 const RPC = 'https://soroban-testnet.stellar.org';
@@ -98,4 +98,70 @@ describe('testnet G... wallet', () => {
       memo: r.transaction.withdraw_memo,
     });
   }, 300_000);
+});
+
+describe('testnet C... contract wallet', () => {
+  const owner = Keypair.random();
+  let acct: TestnetContractAccount;
+
+  it('logs in with SEP-45 against the deployed web auth contract', async () => {
+    expect(sb.ctx.webAuthContractId).toMatch(/^C[A-Z2-7]{55}$/);
+    const wasm = findWasm('anchor_sandbox_test_account');
+    expect(wasm, 'run `stellar contract build` first').toBeDefined();
+    acct = new TestnetContractAccount({
+      rpcUrl: RPC,
+      owner,
+      feePayer: Keypair.random(),
+      passphrase: Networks.TESTNET,
+      sbxContractId: sb.ctx.sbx.contractId,
+    });
+    const d = await acct.deploy(wasm!);
+    record('contract_account', {
+      address: d.address,
+      deploy: d.hash,
+      webAuthContractId: sb.ctx.webAuthContractId,
+    });
+    const w = wallet(sb, {
+      signer: owner,
+      contractAccount: d.address,
+      latestLedger: () => acct.latestLedger(),
+    });
+    const r = await w.login();
+    expect(r.refused).toEqual([]);
+  }, 300_000);
+
+  it('deposits real SBX to the contract account and withdraws to a muxed address', async () => {
+    await json(sb, 'PUT', '/control/scenario', { scenario: 'successful_deposit', time_scale: 0.1 });
+    const w = wallet(sb, {
+      signer: owner,
+      contractAccount: acct.address!,
+      latestLedger: () => acct.latestLedger(),
+      pollIntervalMs: 2000,
+    });
+    const dep = await w.deposit({ amount: '30', timeoutMs: 240_000 });
+    expect(dep.transaction.status).toBe('completed');
+    expect(dep.statuses).not.toContain('pending_trust');
+    expect(dep.transaction.stellar_transaction_id).toMatch(/^[0-9a-f]{64}$/);
+    record('deposit_c', {
+      account: acct.address,
+      transaction: dep.transaction.id,
+      payment: dep.transaction.stellar_transaction_id,
+    });
+
+    await json(sb, 'PUT', '/control/scenario', {
+      scenario: 'successful_withdrawal',
+      time_scale: 0.1,
+    });
+    const wd = await w.withdraw({ amount: '12', payer: acct, timeoutMs: 240_000 });
+    expect(wd.transaction.status).toBe('completed');
+    expect(wd.transaction.withdraw_anchor_account).toMatch(/^M/);
+    expect(wd.transaction.withdraw_memo).toBeNull();
+    expect(wd.transaction.stellar_transaction_id).toBe(wd.paymentHashes[0]);
+    record('withdraw_c', {
+      account: acct.address,
+      transaction: wd.transaction.id,
+      payment: wd.paymentHashes[0],
+      to: wd.transaction.withdraw_anchor_account,
+    });
+  }, 600_000);
 });

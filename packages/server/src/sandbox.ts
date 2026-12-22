@@ -8,6 +8,8 @@ import { loadConfig, type ConfigInput, type SandboxConfig } from './config.ts';
 import type { Ctx, SbxInfo } from './context.ts';
 import { Jwt } from './jwt.ts';
 import { Processor } from './processor.ts';
+import { RpcSep45Verifier, type Sep45Verifier } from './sep45.ts';
+import { findWasm } from './wasm.ts';
 import { OfflineSettlement } from './settlement/offline.ts';
 import { TestnetSettlement } from './settlement/testnet.ts';
 import type { Settlement } from './settlement/types.ts';
@@ -25,6 +27,8 @@ export interface SandboxOptions extends ConfigInput {
   skipSetup?: boolean;
   /** Inject a settlement (tests). */
   settlement?: Settlement;
+  /** Inject a SEP-45 verifier (tests). Testnet mode uses Stellar RPC simulation. */
+  sep45Verifier?: Sep45Verifier;
 }
 
 export interface Sandbox {
@@ -82,7 +86,20 @@ export async function createSandbox(opts: SandboxOptions = {}): Promise<Sandbox>
           sbx: sbx.asset,
           sbxContractId: sbx.contractId,
           store,
+          ...(config.webAuthContractId ? { webAuthContractId: config.webAuthContractId } : {}),
+          ...(findWasm('anchor_sandbox_web_auth')
+            ? { webAuthWasm: findWasm('anchor_sandbox_web_auth')! }
+            : {}),
         }));
+  const sep45Verifier =
+    opts.sep45Verifier ??
+    (config.mode === 'testnet'
+      ? new RpcSep45Verifier({
+          rpcUrl: config.rpcUrl,
+          source: keys.signing.publicKey(),
+          passphrase: config.networkPassphrase,
+        })
+      : undefined);
 
   const ctx = {
     config,
@@ -98,10 +115,14 @@ export async function createSandbox(opts: SandboxOptions = {}): Promise<Sandbox>
     sbx,
     webAuthContractId: config.webAuthContractId ?? '',
     settlement,
+    ...(sep45Verifier ? { sep45Verifier } : {}),
   } as Ctx;
   ctx.processor = new Processor(ctx, settlement);
 
-  const setupSteps = opts.skipSetup ? [] : (await settlement.setup()).steps;
+  const setup = opts.skipSetup ? { steps: [] } : await settlement.setup();
+  const setupSteps = setup.steps;
+  if (config.mode === 'testnet' && !opts.skipSetup)
+    ctx.webAuthContractId = setup.webAuthContractId ?? '';
   await ctx.processor.start();
   const { app, extras } = await buildApp(ctx);
 

@@ -1,5 +1,19 @@
-import { Keypair } from '@stellar/stellar-sdk';
-import { TestWallet, type TestWalletOptions } from '@anchor-sandbox/test-wallet';
+import {
+  Keypair,
+  Networks,
+  StrKey,
+  buildAuthorizationEntryPreimage,
+  hash,
+  type xdr,
+} from '@stellar/stellar-sdk';
+import {
+  TestWallet,
+  bytesOf,
+  entryAddress,
+  verifyAccountEntry,
+  type TestWalletOptions,
+} from '@anchor-sandbox/test-wallet';
+import type { Sep45Verifier } from '../src/sep45.ts';
 import type { FastifyInstance } from 'fastify';
 import { createSandbox, type Sandbox, type SandboxOptions } from '../src/index.ts';
 import type { AccountInfo, Chain } from '../src/chain/types.ts';
@@ -85,4 +99,67 @@ export async function json(
     body: parsed as Record<string, unknown> & Record<string, any>,
     headers: res.headers,
   };
+}
+
+/**
+ * Stands in for RPC simulation in unit tests: enforces what the web auth contract and the
+ * test contract account enforce on chain (every required address signed, unexpired, by the
+ * right key). The real RpcSep45Verifier is exercised by the testnet suite.
+ */
+export class LocalSep45Verifier implements Sep45Verifier {
+  ledger = 1000;
+  /** Contract account → owner key, like the test-account contract's constructor argument. */
+  owners = new Map<string, string>();
+
+  async latestLedger(): Promise<number> {
+    return this.ledger;
+  }
+
+  async verify(input: {
+    contractId: string;
+    args: Record<string, string>;
+    entries: xdr.SorobanAuthorizationEntry[];
+  }) {
+    const required = [
+      input.args.account,
+      input.args.web_auth_domain_account,
+      input.args.client_domain_account,
+    ].filter((x): x is string => Boolean(x));
+    for (const address of required) {
+      const e = input.entries.find((x) => entryAddress(x) === address);
+      if (!e) return { ok: false as const, reason: `no authorization for ${address}` };
+      const creds = e.credentials.value as xdr.SorobanAddressCredentials;
+      if (creds.signatureExpirationLedger < this.ledger)
+        return { ok: false as const, reason: `signature of ${address} expired` };
+      if (address.startsWith('G')) {
+        if (!verifyAccountEntry(e, address, Networks.TESTNET))
+          return { ok: false as const, reason: `bad signature for ${address}` };
+        continue;
+      }
+      const owner = this.owners.get(address);
+      const sig = creds.signature;
+      if (!owner || sig.type !== 'scvMap' || !sig.value)
+        return { ok: false as const, reason: `missing signature for ${address}` };
+      const m = Object.fromEntries(
+        sig.value.map((x) => [String(x.key.value), Buffer.from(bytesOf(x.val.value))]),
+      );
+      const payload = hash(
+        Buffer.from(
+          buildAuthorizationEntryPreimage(
+            e,
+            creds.signatureExpirationLedger,
+            Networks.TESTNET,
+          ).toXdr('raw'),
+        ),
+      );
+      if (
+        !m.public_key ||
+        StrKey.encodeEd25519PublicKey(m.public_key) !== owner ||
+        !Keypair.fromPublicKey(owner).verify(payload, m.signature!)
+      ) {
+        return { ok: false as const, reason: `contract account ${address} rejected the signature` };
+      }
+    }
+    return { ok: true as const };
+  }
 }

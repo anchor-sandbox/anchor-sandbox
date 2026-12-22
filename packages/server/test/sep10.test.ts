@@ -11,7 +11,7 @@ import {
   Transaction,
 } from '@stellar/stellar-sdk';
 import { afterEach, describe, expect, it } from 'vitest';
-import { FakeChain, HOME, json, offlineSandbox, wallet } from './helpers.ts';
+import { FakeChain, HOME, LocalSep45Verifier, json, offlineSandbox, wallet } from './helpers.ts';
 import type { Sandbox } from '../src/index.ts';
 
 let sb: Sandbox;
@@ -31,6 +31,7 @@ describe('SEP-1 stellar.toml', () => {
   it('lists every endpoint, the signing key and SBX with open CORS', async () => {
     sb = await offlineSandbox({
       webAuthContractId: 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC',
+      sep45Verifier: new LocalSep45Verifier(),
     });
     const res = await sb.app.inject({ method: 'GET', url: '/.well-known/stellar.toml' });
     expect(res.statusCode).toBe(200);

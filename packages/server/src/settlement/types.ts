@@ -11,6 +11,8 @@ export interface SendInput {
 export interface SetupReport {
   /** Human-readable lines describing what setup did, for the CLI. */
   steps: string[];
+  /** SEP-45 web auth contract in use after setup, if any. */
+  webAuthContractId?: string;
 }
 
 /** Moves SBX on the network (or pretends to, offline) and reports incoming payments. */
