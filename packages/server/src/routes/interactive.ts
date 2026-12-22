@@ -144,7 +144,9 @@ export async function interactiveRoutes(app: FastifyInstance, ctx: Ctx): Promise
     if (fields.birth_date && !/^\d{4}-\d{2}-\d{2}$/.test(fields.birth_date))
       throw badRequest('birth_date must be YYYY-MM-DD');
 
-    const scenario = scenarioForAmount(amount)?.id ?? tx.scenario;
+    // A magic amount typed into the form applies only if it fits this kind of transfer.
+    const magic = scenarioForAmount(amount);
+    const scenario = magic && magic.appliesTo.includes(tx.kind) ? magic.id : tx.scenario;
     tx.requestedAmount = amount;
     await ctx.processor.save(tx);
 

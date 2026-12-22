@@ -145,7 +145,7 @@ export async function sep24Routes(app: FastifyInstance, ctx: Ctx): Promise<void>
       session: session.id,
       kind,
       status: 'incomplete',
-      scenario: resolveTransferScenario(session.config, amount).id,
+      scenario: resolveTransferScenario(session.config, amount, kind).id,
       account: auth.account,
       base: auth.base,
       ...(auth.memo ? { jwtMemo: auth.memo } : {}),

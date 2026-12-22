@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_CONFIG,
   SCENARIOS,
+  type ScenarioId,
   SCENARIO_IDS,
   getScenario,
   isScenarioId,
@@ -73,6 +74,22 @@ describe('scenarios', () => {
       'on_hold',
     );
     expect(resolveTransferScenario(DEFAULT_CONFIG).id).toBe('successful_deposit');
+  });
+
+  it('a scenario for the other kind of transfer gives way to the plain success scenario', () => {
+    const cfg = (scenario: ScenarioId) => ({ ...DEFAULT_CONFIG, scenario });
+    expect(resolveTransferScenario(cfg('successful_deposit'), '20', 'withdrawal').id).toBe(
+      'successful_withdrawal',
+    );
+    expect(resolveTransferScenario(cfg('wrong_memo'), '20', 'deposit').id).toBe(
+      'successful_deposit',
+    );
+    expect(resolveTransferScenario(cfg('wrong_memo'), '20', 'withdrawal').id).toBe('wrong_memo');
+    expect(resolveTransferScenario(cfg('on_hold'), '20', 'withdrawal').id).toBe('on_hold');
+    // Every scenario resolves to one that applies, for both kinds.
+    for (const s of SCENARIOS)
+      for (const kind of ['deposit', 'withdrawal'] as const)
+        expect(resolveTransferScenario(cfg(s.id), undefined, kind).appliesTo).toContain(kind);
   });
 
   it('scales delays', () => {
