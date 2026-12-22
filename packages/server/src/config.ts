@@ -36,6 +36,12 @@ export interface SandboxConfig {
     /** Requests per minute per IP on the hosted demo. */
     requestsPerMinute: number;
   };
+  /**
+   * Proxies in front of the server whose X-Forwarded-For entries are believed (the hosting
+   * platform's edge). The client address is the entry that many hops from the server; entries
+   * further left are client-supplied and ignored. Default 1 on the hosted demo, else 0.
+   */
+  trustProxyHops: number;
   logLevel: 'silent' | 'info' | 'debug';
 }
 
@@ -91,9 +97,15 @@ export function loadConfig(
     );
   }
 
+  const trustProxyHops =
+    input.trustProxyHops ?? Number(env.ANCHOR_SANDBOX_TRUST_PROXY_HOPS ?? (hosted ? 1 : 0));
+  if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0)
+    throw new Error('ANCHOR_SANDBOX_TRUST_PROXY_HOPS must be a whole number, 0 or more');
+
   return {
     port,
     host,
+    trustProxyHops,
     publicUrl,
     homeDomain,
     mode: offline ? 'offline' : 'testnet',

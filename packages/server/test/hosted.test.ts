@@ -71,3 +71,25 @@ describe('hosted demo', () => {
     }
   });
 });
+
+describe('hosted demo behind a proxy', () => {
+  it('limits by the address the edge proxy saw, not a forged X-Forwarded-For', async () => {
+    const sb = await hosted({ requestsPerMinute: 3 });
+    try {
+      const get = (forwarded: string) =>
+        sb.app.inject({
+          url: '/sep24/info',
+          remoteAddress: '10.0.0.1', // the platform's edge proxy
+          headers: { 'x-forwarded-for': forwarded },
+        });
+      // The same visitor forges a new leftmost address on every request.
+      for (let i = 0; i < 3; i++)
+        expect((await get(`198.51.100.${i}, 203.0.113.9`)).statusCode).toBe(200);
+      expect((await get('198.51.100.99, 203.0.113.9')).statusCode).toBe(429);
+      // Another visitor behind the same edge is not affected.
+      expect((await get('203.0.113.10')).statusCode).toBe(200);
+    } finally {
+      await sb.close();
+    }
+  });
+});
