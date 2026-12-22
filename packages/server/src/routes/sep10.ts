@@ -49,7 +49,10 @@ export async function nextVariant(
 }
 
 export function tokenTtl(session: Session): number {
-  return getScenario(session.config.scenario).auth?.tokenTtlSeconds ?? DEFAULT_TOKEN_TTL_SECONDS;
+  const ttl = getScenario(session.config.scenario).auth?.tokenTtlSeconds;
+  if (ttl === undefined) return DEFAULT_TOKEN_TTL_SECONDS;
+  // Scenario lifetimes follow timeScale like every other scenario delay (never under 2 s).
+  return Math.max(2, Math.round(ttl * session.config.timeScale));
 }
 
 export async function issueToken(

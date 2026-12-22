@@ -146,6 +146,12 @@ describe('grading rules', () => {
     expect(status('sep24.withdraw_exact_amount', [pay(0, { amount: '10.0000000' })])).toBe('pass');
     expect(status('sep24.withdraw_exact_amount', [pay(0, { amount: '9.99' })])).toBe('fail');
     expect(status('sep24.withdraw_exact_amount', [])).toBe('not_tested');
+    // An early payment has no amount_in yet: only the transfer-start rule judges it.
+    expect(
+      status('sep24.withdraw_exact_amount', [
+        pay(0, { amount: '10', statusAtReceipt: 'incomplete', expected: { to: 'G', amount: '' } }),
+      ]),
+    ).toBe('not_tested');
   });
 
   it('sep24.single_payment', () => {

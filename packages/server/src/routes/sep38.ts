@@ -149,13 +149,19 @@ export async function sep38Routes(app: FastifyInstance, ctx: Ctx): Promise<void>
     checkContext(p.context);
     const { sell, buy } = pair(p);
     const r = compute(p, sell, buy);
-    const ttl = getScenario(session.config.scenario).quoteTtlSeconds ?? DEFAULT_QUOTE_TTL_SECONDS;
+    const scenarioTtl = getScenario(session.config.scenario).quoteTtlSeconds;
+    // Scenario lifetimes follow timeScale (never under 5 s); the default lifetime does not.
+    const short =
+      scenarioTtl === undefined
+        ? undefined
+        : Math.max(5, Math.round(scenarioTtl * session.config.timeScale));
+    const ttl = short ?? DEFAULT_QUOTE_TTL_SECONDS;
     const now = Date.now();
     let expires = now + ttl * 1000;
     if (p.expire_after) {
       const want = Date.parse(p.expire_after);
       if (Number.isNaN(want)) throw badRequest('expire_after must be an ISO 8601 date');
-      const cap = getScenario(session.config.scenario).quoteTtlSeconds ?? MAX_QUOTE_TTL_SECONDS;
+      const cap = short ?? MAX_QUOTE_TTL_SECONDS;
       if (want > now + cap * 1000)
         throw badRequest(`quotes can be held for at most ${cap} seconds`);
       expires = Math.max(expires, want);

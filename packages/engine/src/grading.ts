@@ -392,7 +392,16 @@ export const RULES: readonly Rule[] = [
     scenario: 'successful_withdrawal',
     observable: true,
     evaluate(ctx) {
-      const pays = payments(ctx).filter((p) => p.matched && p.expected && !p.duplicate);
+      // Payments made before the anchor asked for one have no amount_in to compare against yet;
+      // sep24.withdraw_waits_for_transfer_start grades those.
+      const pays = payments(ctx).filter(
+        (p) =>
+          p.matched &&
+          p.expected &&
+          !p.duplicate &&
+          p.statusAtReceipt !== 'incomplete' &&
+          p.statusAtReceipt !== 'pending_user',
+      );
       if (pays.length === 0)
         return {
           status: 'not_tested',

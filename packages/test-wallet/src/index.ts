@@ -7,3 +7,4 @@ export * from './payments.ts';
 export * from './transfers.ts';
 export * from './sep45.ts';
 export * from './contract-account.ts';
+export * from './suite.ts';
