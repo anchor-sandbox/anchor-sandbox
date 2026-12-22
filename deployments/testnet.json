@@ -1,0 +1,78 @@
+{
+  "network": "testnet",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "note": "Testnet, unaudited. Testnet is reset from time to time; a running sandbox redeploys its own web auth contract when this one is gone.",
+  "deployed_at": "2026-12-22T10:06:37.176Z",
+  "git_commit": "91a44aa02a4185bb55742ddda0617ef646aa81c2",
+  "stellar_cli": "stellar 30.1.0 (91ab0ef30cfe5c01264433970f496d54fac70b7a)",
+  "deployer": "GCPV6MUBL76CZL3YI325RI2VFLA4L22QLPHDM7AZG5P5DHRKYWYZ7G73",
+  "contracts": {
+    "web_auth": {
+      "contract_id": "CCO37UBJNFE7LKGQLWM4UXNR4NT2FYTE7EPJEEQHBQTSU3XHSYTIK2RB",
+      "wasm_hash": "c5901334d65c02208feeb913f5b1674376c4c8cfb8ec17c23a8f79e7a9ad40de",
+      "upload_tx": null,
+      "deploy_tx": "778c7182944b37709305048f13acc9586ebee7135f4c58c7355f9bf2f01f7f3a",
+      "admin": "GCPV6MUBL76CZL3YI325RI2VFLA4L22QLPHDM7AZG5P5DHRKYWYZ7G73"
+    },
+    "test_account": {
+      "wasm_hash": "28c4943a41d4ba7b719c1ac4f7cb041f6f0fc31c6897f8321eac0d2281d8d624",
+      "upload_tx": null
+    }
+  },
+  "e2e": [
+    {
+      "kind": "setup",
+      "at": "2026-12-22T10:05:48.038Z",
+      "steps": [
+        "funded signing key GCBM5HD326R3CWLGML6O7FOYXXDTRXPX7S33SQN5NIV7WTAUYKJRGF3C with Friendbot",
+        "funded SBX issuer GCCQEYEL2EHDFUHCLEKUUPM3MR3V5VYWUHN6RRNJ5SQQVDZ7ICFQ5CVC with Friendbot",
+        "funded distribution account GAK5SJSRGEBG2CNVQHBMKPPIPLOEHK5PEUHZKYOJN3V5H3BA5FRAA76H with Friendbot",
+        "added the SBX trustline to the distribution account",
+        "issued 10000000 SBX to the distribution account",
+        "deployed the SBX Stellar Asset Contract CBUYCPM3TRIMTEUIAVQDX5EO7YYMVFO72M7RFQD6LY2OJJSJEN4D566Q"
+      ],
+      "issuer": "GCCQEYEL2EHDFUHCLEKUUPM3MR3V5VYWUHN6RRNJ5SQQVDZ7ICFQ5CVC",
+      "distribution": "GAK5SJSRGEBG2CNVQHBMKPPIPLOEHK5PEUHZKYOJN3V5H3BA5FRAA76H",
+      "sac": "CBUYCPM3TRIMTEUIAVQDX5EO7YYMVFO72M7RFQD6LY2OJJSJEN4D566Q"
+    },
+    {
+      "kind": "deposit_g",
+      "at": "2026-12-22T10:06:09.503Z",
+      "account": "GAR3D7EZ7ZN3DGLJKXD62RIUQQWWBJV2TAIDB4MVWNRFHERHE2SEM3Y2",
+      "transaction": "f8523ee0-5562-41db-9383-271dfd496257",
+      "trustline": "391b0c5ea6ee4a3b08d4f13e7dd8c8bdea87f1ab730dc090fd4c69021c4b6654",
+      "payment": "28b589482bf06266e9d471205b1a4b539eac9d51d18737d64704d40d17242fea"
+    },
+    {
+      "kind": "withdraw_g",
+      "at": "2026-12-22T10:06:15.127Z",
+      "account": "GAR3D7EZ7ZN3DGLJKXD62RIUQQWWBJV2TAIDB4MVWNRFHERHE2SEM3Y2",
+      "transaction": "d1256999-1a8e-4794-a070-52049bb455ab",
+      "payment": "5fddcb8a965591c29c5561b0b6942c1b27ada66be45cd9998279ba5780aa3e3c",
+      "memo": "2129506037196587783"
+    },
+    {
+      "kind": "contract_account",
+      "at": "2026-12-22T10:06:23.056Z",
+      "address": "CDFNRZQUWQ3U4GB3FPE5BCE5EIXNZSIQLUTL2OVIFQV5CBKY2OVZPC2V",
+      "deploy": "dc4b144e293c06216ddb9609fc72845236d0ae11ca1a609a86c151f4b4d545b4",
+      "webAuthContractId": "CCO37UBJNFE7LKGQLWM4UXNR4NT2FYTE7EPJEEQHBQTSU3XHSYTIK2RB"
+    },
+    {
+      "kind": "deposit_c",
+      "at": "2026-12-22T10:06:28.372Z",
+      "account": "CDFNRZQUWQ3U4GB3FPE5BCE5EIXNZSIQLUTL2OVIFQV5CBKY2OVZPC2V",
+      "transaction": "61ec39bd-cf96-4656-b49f-c99f11363723",
+      "payment": "19d290dfbf4ebaed078fe28715e35adaeac021ac2654519f90c35910d5d44fa4"
+    },
+    {
+      "kind": "withdraw_c",
+      "at": "2026-12-22T10:06:37.097Z",
+      "account": "CDFNRZQUWQ3U4GB3FPE5BCE5EIXNZSIQLUTL2OVIFQV5CBKY2OVZPC2V",
+      "transaction": "bf6f64fb-504e-4c82-b7bc-1ab684db1a47",
+      "payment": "fd3eea870076408ee227eb2138fce7d0b24c0ba87b88c8db1082d095399ab13e",
+      "to": "MAK5SJSRGEBG2CNVQHBMKPPIPLOEHK5PEUHZKYOJN3V5H3BA5FRAACBMSXBN7HFHE4DHS"
+    }
+  ]
+}

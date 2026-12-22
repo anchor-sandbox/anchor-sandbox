@@ -1,3 +1,4 @@
+import { sep45Enabled } from './sep45.ts';
 import type { FastifyInstance } from 'fastify';
 import type { Ctx } from '../context.ts';
 
@@ -13,7 +14,7 @@ VERSION="2.7.0"
 NETWORK_PASSPHRASE=${q(ctx.config.networkPassphrase)}
 SIGNING_KEY=${q(ctx.keys.signing.publicKey())}
 WEB_AUTH_ENDPOINT=${q(`${u}/auth`)}
-${ctx.webAuthContractId ? `WEB_AUTH_FOR_CONTRACTS_ENDPOINT=${q(`${u}/auth/contracts`)}\nWEB_AUTH_CONTRACT_ID=${q(ctx.webAuthContractId)}\n` : ''}KYC_SERVER=${q(`${u}/sep12`)}
+${sep45Enabled(ctx) ? `WEB_AUTH_FOR_CONTRACTS_ENDPOINT=${q(`${u}/auth/contracts`)}\nWEB_AUTH_CONTRACT_ID=${q(ctx.webAuthContractId)}\n` : ''}KYC_SERVER=${q(`${u}/sep12`)}
 TRANSFER_SERVER_SEP0024=${q(`${u}/sep24`)}
 ANCHOR_QUOTE_SERVER=${q(`${u}/sep38`)}
 ACCOUNTS=[${q(ctx.keys.distribution.publicKey())}, ${q(ctx.keys.issuer.publicKey())}]

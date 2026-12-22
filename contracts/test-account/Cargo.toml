@@ -1,0 +1,18 @@
+[package]
+name = "anchor-sandbox-test-account"
+version = "0.1.0"
+description = "Minimal ed25519 contract account used as a C... test wallet (testnet, unaudited)"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+ed25519-dalek = "2"

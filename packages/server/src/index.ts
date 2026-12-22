@@ -5,3 +5,5 @@ export { createStore, SqliteStore, PostgresStore, type Store } from './store/ind
 export { safeFetch, isPrivateAddress, BlockedAddressError } from './net.ts';
 export type { Ctx } from './context.ts';
 export type { Session } from './sessions.ts';
+export * from './sep45.ts';
+export { findWasm } from './wasm.ts';

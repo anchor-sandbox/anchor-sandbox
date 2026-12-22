@@ -2,6 +2,12 @@ import { Keypair, Networks } from '@stellar/stellar-sdk';
 import { Http } from './http.ts';
 import type { Mistake } from './mistakes.ts';
 import { ChallengeRefused, checkSep10Challenge } from './sep10.ts';
+import {
+  checkSep45Challenge,
+  decodeEntries as decodeSep45,
+  encodeEntries as encodeSep45,
+  signContractEntries,
+} from './sep45.ts';
 import { baseUrlFor, fetchToml, type AnchorToml } from './toml.ts';
 import {
   FAKE_FORM,
@@ -26,6 +32,8 @@ export interface TestWalletOptions {
   log?: (msg: string) => void;
   /** Delay between status checks. Default 2000 ms. */
   pollIntervalMs?: number;
+  /** Current ledger, for the expiration of SEP-45 signatures. Defaults to the server entry's. */
+  latestLedger?: () => Promise<number>;
 }
 
 export interface LoginResult {
@@ -146,8 +154,75 @@ export class TestWallet {
     throw new Error(`could not log in after ${maxChallenges} challenges`);
   }
 
-  private async loginSep45(_maxChallenges: number): Promise<LoginResult> {
-    throw new Error('SEP-45 login is added with the contract account support');
+  private async loginSep45(maxChallenges: number): Promise<LoginResult> {
+    const toml = await this.discover();
+    const endpoint = toml.WEB_AUTH_FOR_CONTRACTS_ENDPOINT;
+    const contractId = toml.WEB_AUTH_CONTRACT_ID;
+    if (!endpoint || !contractId)
+      throw new Error('the anchor does not offer SEP-45 (no WEB_AUTH_FOR_CONTRACTS_ENDPOINT)');
+    const account = this.opts.contractAccount!;
+    const refused: LoginResult['refused'] = [];
+    for (let i = 0; i < maxChallenges; i++) {
+      const q = new URLSearchParams({ account, home_domain: this.opts.homeDomain });
+      const ch = await this.http.request<{
+        authorization_entries: string;
+        network_passphrase?: string;
+      }>(`${endpoint}?${q}`);
+      let entries;
+      let passphrase: string;
+      try {
+        entries = decodeSep45(ch.authorization_entries);
+        passphrase = checkSep45Challenge({
+          entries,
+          ...(ch.network_passphrase ? { serverPassphrase: ch.network_passphrase } : {}),
+          walletPassphrase: this.opts.networkPassphrase,
+          contractId,
+          serverSigningKey: toml.SIGNING_KEY,
+          account,
+          homeDomain: this.opts.homeDomain,
+          webAuthDomain: new URL(endpoint).host,
+          mistakes: this.mistakes,
+        }).passphrase;
+      } catch (e) {
+        if (e instanceof ChallengeRefused) {
+          this.log(`refused SEP-45 challenge (${e.check}): ${e.message}`);
+          refused.push({ check: e.check, message: e.message });
+          await sleep(100);
+          continue;
+        }
+        throw new Error(`could not read the SEP-45 challenge: ${(e as Error).message}`);
+      }
+      // SEP-45 "Setting Signature Expiration Ledger": a near-future ledger.
+      const latest = this.opts.latestLedger ? await this.opts.latestLedger() : undefined;
+      const serverExpiry = Math.max(
+        ...entries.map(
+          (e) =>
+            (e.credentials.value as { signatureExpirationLedger?: number } | null)
+              ?.signatureExpirationLedger ?? 0,
+        ),
+      );
+      const validUntil = latest !== undefined ? latest + 10 : serverExpiry;
+      const signed = await signContractEntries(
+        entries,
+        account,
+        this.opts.signer,
+        validUntil,
+        passphrase,
+      );
+      try {
+        const res = await this.http.request<{ token: string }>(endpoint, {
+          method: 'POST',
+          json: { authorization_entries: encodeSep45(signed) },
+          idempotent: true,
+        });
+        this.token = res.token;
+        return { token: res.token, refused };
+      } catch (e) {
+        this.log(`token request failed: ${(e as Error).message}`);
+        refused.push({ check: 'server_rejected', message: (e as Error).message });
+      }
+    }
+    throw new Error(`could not log in after ${maxChallenges} challenges`);
   }
 
   async authToken(): Promise<string> {
@@ -175,9 +250,7 @@ export class TestWallet {
   }
 
   /** SEP-12 GET /customer. */
-  async getCustomer(
-    params: Record<string, string> = {},
-  ): Promise<{
+  async getCustomer(params: Record<string, string> = {}): Promise<{
     id?: string;
     status: string;
     fields?: Record<string, unknown>;
@@ -216,9 +289,7 @@ export class TestWallet {
   }
 
   /** SEP-38 POST /quote. */
-  async quote(
-    body: Record<string, string>,
-  ): Promise<{
+  async quote(body: Record<string, string>): Promise<{
     id: string;
     expires_at: string;
     sell_amount: string;
