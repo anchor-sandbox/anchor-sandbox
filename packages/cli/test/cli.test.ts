@@ -5,7 +5,7 @@ import { Keypair } from '@stellar/stellar-sdk';
 import { TestWallet } from '@anchor-sandbox/test-wallet';
 import { describe, expect, it } from 'vitest';
 import { assertNoFailedRules, startSandbox } from '../src/index.ts';
-import { main, sandboxOptions } from '../src/cli.ts';
+import { loadDotEnv, main, sandboxOptions } from '../src/cli.ts';
 
 function capture() {
   const out: string[] = [];
@@ -195,5 +195,19 @@ describe('anchor-sandbox command', () => {
     } finally {
       await sb.close();
     }
+  });
+});
+
+describe('.env', () => {
+  it('fills in variables the shell has not set, and the sandbox reads them', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'anchor-sandbox-env-'));
+    writeFileSync(
+      join(dir, '.env'),
+      'ANCHOR_SANDBOX_SCENARIO=stuck_pending\nANCHOR_SANDBOX_PORT=9100\n# a comment\n',
+    );
+    const env: NodeJS.ProcessEnv = { ANCHOR_SANDBOX_PORT: '9200' };
+    expect(loadDotEnv(dir, env)).toEqual(['ANCHOR_SANDBOX_SCENARIO']);
+    expect(env).toEqual({ ANCHOR_SANDBOX_PORT: '9200', ANCHOR_SANDBOX_SCENARIO: 'stuck_pending' });
+    expect(loadDotEnv(mkdtempSync(join(tmpdir(), 'anchor-sandbox-noenv-')), env)).toEqual([]);
   });
 });
