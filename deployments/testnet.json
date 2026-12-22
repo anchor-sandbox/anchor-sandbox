@@ -3,16 +3,16 @@
   "network_passphrase": "Test SDF Network ; September 2015",
   "rpc_url": "https://soroban-testnet.stellar.org",
   "note": "Testnet, unaudited. Testnet is reset from time to time; a running sandbox redeploys its own web auth contract when this one is gone.",
-  "deployed_at": "2026-12-22T10:06:37.176Z",
-  "git_commit": "91a44aa02a4185bb55742ddda0617ef646aa81c2",
+  "deployed_at": "2026-12-22T11:11:52.808Z",
+  "git_commit": "28be94ec226f94731d0a6498f6e852dca5f3b322",
   "stellar_cli": "stellar 30.1.0 (91ab0ef30cfe5c01264433970f496d54fac70b7a)",
   "deployer": "GCPV6MUBL76CZL3YI325RI2VFLA4L22QLPHDM7AZG5P5DHRKYWYZ7G73",
   "contracts": {
     "web_auth": {
-      "contract_id": "CCO37UBJNFE7LKGQLWM4UXNR4NT2FYTE7EPJEEQHBQTSU3XHSYTIK2RB",
+      "contract_id": "CD34UOJLQ7B7LBLJDHZMEMDPTAVNCUYHOVZAG3M2FVMUBMDC7K5TXTKC",
       "wasm_hash": "c5901334d65c02208feeb913f5b1674376c4c8cfb8ec17c23a8f79e7a9ad40de",
       "upload_tx": null,
-      "deploy_tx": "778c7182944b37709305048f13acc9586ebee7135f4c58c7355f9bf2f01f7f3a",
+      "deploy_tx": "7c2a73ec2005746a04bb5044224dce528c10f9b26463aa34a2919d6bbecc3ca8",
       "admin": "GCPV6MUBL76CZL3YI325RI2VFLA4L22QLPHDM7AZG5P5DHRKYWYZ7G73"
     },
     "test_account": {
@@ -23,56 +23,56 @@
   "e2e": [
     {
       "kind": "setup",
-      "at": "2026-12-22T10:05:48.038Z",
+      "at": "2026-12-22T11:11:03.564Z",
       "steps": [
-        "funded signing key GCBM5HD326R3CWLGML6O7FOYXXDTRXPX7S33SQN5NIV7WTAUYKJRGF3C with Friendbot",
-        "funded SBX issuer GCCQEYEL2EHDFUHCLEKUUPM3MR3V5VYWUHN6RRNJ5SQQVDZ7ICFQ5CVC with Friendbot",
-        "funded distribution account GAK5SJSRGEBG2CNVQHBMKPPIPLOEHK5PEUHZKYOJN3V5H3BA5FRAA76H with Friendbot",
+        "funded signing key GAD2XMZZF4QXNUZJ42MRCAPRDXCSAVFVSWYZWHERKCSDYRUBKKFKDE6I with Friendbot",
+        "funded SBX issuer GDMQQ7JEGVXG5NMA3LL4TQZ56UP7LJC7JFJLUMBIECP6RVA7MSV2CZ4M with Friendbot",
+        "funded distribution account GBFBFEKVF56CT2JIJ4S6UCQHEGGVUKVEQ45CGKP2HZA4FTL66Z7H4KLD with Friendbot",
         "added the SBX trustline to the distribution account",
         "issued 10000000 SBX to the distribution account",
-        "deployed the SBX Stellar Asset Contract CBUYCPM3TRIMTEUIAVQDX5EO7YYMVFO72M7RFQD6LY2OJJSJEN4D566Q"
+        "deployed the SBX Stellar Asset Contract CBNTAHE574G64ZFIUN5XRHVCJUST3CZ5TSHH2PBTYQI7AINWM3CN4VSG"
       ],
-      "issuer": "GCCQEYEL2EHDFUHCLEKUUPM3MR3V5VYWUHN6RRNJ5SQQVDZ7ICFQ5CVC",
-      "distribution": "GAK5SJSRGEBG2CNVQHBMKPPIPLOEHK5PEUHZKYOJN3V5H3BA5FRAA76H",
-      "sac": "CBUYCPM3TRIMTEUIAVQDX5EO7YYMVFO72M7RFQD6LY2OJJSJEN4D566Q"
+      "issuer": "GDMQQ7JEGVXG5NMA3LL4TQZ56UP7LJC7JFJLUMBIECP6RVA7MSV2CZ4M",
+      "distribution": "GBFBFEKVF56CT2JIJ4S6UCQHEGGVUKVEQ45CGKP2HZA4FTL66Z7H4KLD",
+      "sac": "CBNTAHE574G64ZFIUN5XRHVCJUST3CZ5TSHH2PBTYQI7AINWM3CN4VSG"
     },
     {
       "kind": "deposit_g",
-      "at": "2026-12-22T10:06:09.503Z",
-      "account": "GAR3D7EZ7ZN3DGLJKXD62RIUQQWWBJV2TAIDB4MVWNRFHERHE2SEM3Y2",
-      "transaction": "f8523ee0-5562-41db-9383-271dfd496257",
-      "trustline": "391b0c5ea6ee4a3b08d4f13e7dd8c8bdea87f1ab730dc090fd4c69021c4b6654",
-      "payment": "28b589482bf06266e9d471205b1a4b539eac9d51d18737d64704d40d17242fea"
+      "at": "2026-12-22T11:11:19.595Z",
+      "account": "GCQIGFY3MN5O2T6XF6N6YPL7XF2HNF2BBQRS5QBTUANI2P46423REUWP",
+      "transaction": "6b629367-c8e4-470d-8433-19fdfd5e112a",
+      "trustline": "ef8f63590be79f3295547c0a43e14efeceea9fdf76d3e5716cb4c8ae44fe823f",
+      "payment": "a0210467bbf45a13a4b630bfb0df8330c6e741cd486bb70170cbadd336428e0f"
     },
     {
       "kind": "withdraw_g",
-      "at": "2026-12-22T10:06:15.127Z",
-      "account": "GAR3D7EZ7ZN3DGLJKXD62RIUQQWWBJV2TAIDB4MVWNRFHERHE2SEM3Y2",
-      "transaction": "d1256999-1a8e-4794-a070-52049bb455ab",
-      "payment": "5fddcb8a965591c29c5561b0b6942c1b27ada66be45cd9998279ba5780aa3e3c",
-      "memo": "2129506037196587783"
+      "at": "2026-12-22T11:11:27.128Z",
+      "account": "GCQIGFY3MN5O2T6XF6N6YPL7XF2HNF2BBQRS5QBTUANI2P46423REUWP",
+      "transaction": "3c7e1466-93d1-4679-baed-5e6f16dc54c3",
+      "payment": "511eae2585932a0f84ecb779f7ec4b75fe0f2383d421e8ab11208cebc5946472",
+      "memo": "2481358027414414345"
     },
     {
       "kind": "contract_account",
-      "at": "2026-12-22T10:06:23.056Z",
-      "address": "CDFNRZQUWQ3U4GB3FPE5BCE5EIXNZSIQLUTL2OVIFQV5CBKY2OVZPC2V",
-      "deploy": "dc4b144e293c06216ddb9609fc72845236d0ae11ca1a609a86c151f4b4d545b4",
-      "webAuthContractId": "CCO37UBJNFE7LKGQLWM4UXNR4NT2FYTE7EPJEEQHBQTSU3XHSYTIK2RB"
+      "at": "2026-12-22T11:11:38.162Z",
+      "address": "CD3PMMRPDDK4QS4R6P2PBX7CVP7VJ75ZULBWBQHLYOZUF4PAH3UPC3H3",
+      "deploy": "c6dad365a45e35dc49b99f2b3bed45309a96bbca0a785123f5df0ecae8274e23",
+      "webAuthContractId": "CD34UOJLQ7B7LBLJDHZMEMDPTAVNCUYHOVZAG3M2FVMUBMDC7K5TXTKC"
     },
     {
       "kind": "deposit_c",
-      "at": "2026-12-22T10:06:28.372Z",
-      "account": "CDFNRZQUWQ3U4GB3FPE5BCE5EIXNZSIQLUTL2OVIFQV5CBKY2OVZPC2V",
-      "transaction": "61ec39bd-cf96-4656-b49f-c99f11363723",
-      "payment": "19d290dfbf4ebaed078fe28715e35adaeac021ac2654519f90c35910d5d44fa4"
+      "at": "2026-12-22T11:11:44.983Z",
+      "account": "CD3PMMRPDDK4QS4R6P2PBX7CVP7VJ75ZULBWBQHLYOZUF4PAH3UPC3H3",
+      "transaction": "ecc751df-edf1-4ae1-9288-2589c9a64e4b",
+      "payment": "83f090a3e80f10a98247527f306a49e9d4f2deb0278395a63f7508c4ed602c51"
     },
     {
       "kind": "withdraw_c",
-      "at": "2026-12-22T10:06:37.097Z",
-      "account": "CDFNRZQUWQ3U4GB3FPE5BCE5EIXNZSIQLUTL2OVIFQV5CBKY2OVZPC2V",
-      "transaction": "bf6f64fb-504e-4c82-b7bc-1ab684db1a47",
-      "payment": "fd3eea870076408ee227eb2138fce7d0b24c0ba87b88c8db1082d095399ab13e",
-      "to": "MAK5SJSRGEBG2CNVQHBMKPPIPLOEHK5PEUHZKYOJN3V5H3BA5FRAACBMSXBN7HFHE4DHS"
+      "at": "2026-12-22T11:11:52.702Z",
+      "account": "CD3PMMRPDDK4QS4R6P2PBX7CVP7VJ75ZULBWBQHLYOZUF4PAH3UPC3H3",
+      "transaction": "99e35b6d-cc48-4dfb-9d04-d7d86a116d38",
+      "payment": "9fdf61913f9a8d6b8697984850d09fcdd2520eafbe668c6676b6f0245d6564e1",
+      "to": "MBFBFEKVF56CT2JIJ4S6UCQHEGGVUKVEQ45CGKP2HZA4FTL66Z7H4QNTO4NRSQZ4UZCAK"
     }
   ]
 }
