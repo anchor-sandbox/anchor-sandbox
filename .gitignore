@@ -17,3 +17,4 @@ apps/web/next-env.d.ts
 packages/cli/web/
 packages/cli/wasm/
 .DS_Store
+*.tsbuildinfo
