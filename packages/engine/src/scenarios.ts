@@ -549,10 +549,20 @@ export const DEFAULT_CONFIG: SessionScenarioConfig = { scenario: DEFAULT_SCENARI
  * Pick the scenario for one transaction: a magic amount wins, then the session's active scenario.
  * Session-wide scenarios that do not shape transfers (transport, auth) leave transfers successful.
  */
-export function resolveTransferScenario(config: SessionScenarioConfig, amount?: string): Scenario {
-  const magic = scenarioForAmount(amount);
-  if (magic) return magic;
-  return getScenario(config.scenario);
+/**
+ * The scenario for one transfer: its magic amount, else the session's scenario. A scenario that
+ * does not apply to this kind of transfer (for example successful_deposit for a withdrawal, or
+ * wrong_memo for a deposit) gives way to the kind's plain success scenario, so the transaction
+ * and its report name what actually drives it.
+ */
+export function resolveTransferScenario(
+  config: SessionScenarioConfig,
+  amount?: string,
+  kind?: 'deposit' | 'withdrawal',
+): Scenario {
+  const chosen = scenarioForAmount(amount) ?? getScenario(config.scenario);
+  if (!kind || chosen.appliesTo.includes(kind)) return chosen;
+  return getScenario(kind === 'deposit' ? 'successful_deposit' : 'successful_withdrawal');
 }
 
 /** Base timings for the transfer processor, in milliseconds, before timeScale is applied. */
