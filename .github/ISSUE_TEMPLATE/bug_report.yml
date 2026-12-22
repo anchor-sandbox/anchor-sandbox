@@ -18,10 +18,9 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: Commands, scenario, magic amount, wallet. A failing report (JSON) helps.
-      placeholder: |
-        1. anchor-sandbox start --offline --scenario stuck_pending
-        2. ...
+      description: |
+        Commands, scenario, magic amount and wallet, for example
+        `anchor-sandbox start --offline --scenario stuck_pending`. A failing report (JSON) helps.
     validations:
       required: true
   - type: dropdown

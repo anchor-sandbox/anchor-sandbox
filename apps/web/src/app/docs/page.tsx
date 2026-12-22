@@ -303,8 +303,8 @@ export default function DocsPage() {
             SDF&apos;s <Mono>stellar-anchor-tests</Mono> 0.6.22 passes all 71 checks for SEP-1,
             SEP-10, SEP-12 and SEP-24 against a testnet sandbox. Its SEP-38 checks need the sep6 or
             sep31 context, which AnchorSandbox does not offer, so 9 of 18 fail there. SEP-6 and
-            SEP-31 are not implemented. The repository&apos;s <Mono>docs/SEP_COVERAGE.md</Mono>{' '}
-            lists every check.
+            SEP-31 are not part of AnchorSandbox yet. The repository&apos;s{' '}
+            <Mono>docs/SEP_COVERAGE.md</Mono> lists every check.
           </p>
         </Card>
       </section>

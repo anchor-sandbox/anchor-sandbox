@@ -33,11 +33,11 @@ Out of scope:
 
 ## Status
 
-| Item | Status |
-|---|---|
-| Audit | None. Unaudited. |
-| Network | Stellar testnet only, enforced at start-up and against what the RPC server reports. |
-| Customer data | Fake by design. The hosted demo prefills it and warns people not to enter real details. |
-| Hosted demo sessions | Private per visitor, deleted with all their data 24 hours after last use. |
+| Item                         | Status                                                                                                                                                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Audit                        | None. Unaudited.                                                                                                                                                                                        |
+| Network                      | Stellar testnet only, enforced at start-up and against what the RPC server reports.                                                                                                                     |
+| Customer data                | Fake by design. The hosted demo prefills it and warns people not to enter real details.                                                                                                                 |
+| Hosted demo sessions         | Private per visitor, deleted with all their data 24 hours after last use.                                                                                                                               |
 | Callbacks and client domains | Private, link-local and reserved addresses are blocked, checked on the address DNS returns. Loopback is allowed only when the sandbox itself runs on localhost, so local wallets can receive callbacks. |
-| Secrets | Testnet keys live in the data directory or host environment variables, never in git. |
+| Secrets                      | Testnet keys live in the data directory or host environment variables, never in git.                                                                                                                    |

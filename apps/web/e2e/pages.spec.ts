@@ -184,7 +184,7 @@ test('an inspector user moves a transaction by hand along allowed statuses only'
   const allowed = (await control(`/control/transactions/${started.id}`)).sandbox
     .allowed_next_statuses as string[];
   expect(allowed).toContain('error');
-  await card.getByLabel('Message for the status change').fill('Bank is closed for the holiday');
+  await card.getByLabel('Message shown to the wallet').fill('Bank is closed for the holiday');
   await card.getByRole('button', { name: '→ error' }).click();
   await expect(card).toHaveAttribute('data-status', 'error');
   const tx = await wallet.getTransaction(started.id);

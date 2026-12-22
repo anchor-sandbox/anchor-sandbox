@@ -26,16 +26,16 @@ step for the server packages. Open http://localhost:8000/inspector.
 
 ## Repository layout
 
-| Path | What it is |
-|---|---|
-| `packages/engine` | Status machine, scenarios, magic amounts, grading rules and reports. No I/O. |
-| `packages/server` | The anchor: Fastify routes for SEP-1, 10, 12, 24, 38 and 45, the control API, settlement, storage. |
-| `packages/test-wallet` | A scriptable wallet with deliberate mistakes, used by the tests and the grading suite. |
-| `packages/cli` | The `anchor-sandbox` command and library (the npm package). |
-| `apps/web` | Next.js static export: home, inspector, scenarios, reports, hosted pages, docs. |
-| `contracts/web-auth` | The SEP-45 web auth contract. |
-| `contracts/test-account` | A minimal contract account used in testnet tests of C... wallets. |
-| `action` | The GitHub Action. |
+| Path                     | What it is                                                                                         |
+| ------------------------ | -------------------------------------------------------------------------------------------------- |
+| `packages/engine`        | Status machine, scenarios, magic amounts, grading rules and reports. No I/O.                       |
+| `packages/server`        | The anchor: Fastify routes for SEP-1, 10, 12, 24, 38 and 45, the control API, settlement, storage. |
+| `packages/test-wallet`   | A scriptable wallet with deliberate mistakes, used by the tests and the grading suite.             |
+| `packages/cli`           | The `anchor-sandbox` command and library (the npm package).                                        |
+| `apps/web`               | Next.js static export: home, inspector, scenarios, reports, hosted pages, docs.                    |
+| `contracts/web-auth`     | The SEP-45 web auth contract.                                                                      |
+| `contracts/test-account` | A minimal contract account used in testnet tests of C... wallets.                                  |
+| `action`                 | The GitHub Action.                                                                                 |
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how a request flows through them.
 
