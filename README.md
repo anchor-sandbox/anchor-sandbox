@@ -207,7 +207,7 @@ tests run on a schedule so a testnet problem never blocks a pull request.
 ## Known limits and security status
 
 - **Testnet only and unaudited.** Never point it at real value. See [SECURITY.md](SECURITY.md).
-- SEP-6 and SEP-31 are not implemented, and SEP-38 quotes only for the `sep24` context, so 9 of
+- SEP-6 and SEP-31 are not built yet (starter issues 1 and 2), and SEP-38 quotes only for the `sep24` context, so 9 of
   SDF's 18 SEP-38 checks fail ([why](docs/SEP_COVERAGE.md#why-9-sep-38-checks-fail)).
 - SEP-45 needs testnet mode: offline mode has no contract to simulate against.
 - Grading sees only HTTP and the chain. Two rules (showing the anchor's error message, checking

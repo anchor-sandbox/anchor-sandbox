@@ -24,17 +24,17 @@ Replace `<owner>` with the GitHub organisation that hosts this repository.
 
 ## Inputs
 
-| Input | Default | Meaning |
-|---|---|---|
-| `command` | (required) | Runs your wallet's tests. Gets `ANCHOR_SANDBOX_URL`, `ANCHOR_SANDBOX_HOME_DOMAIN`, `ANCHOR_SANDBOX_CONTROL_URL` and `ANCHOR_SANDBOX_MODE`. |
-| `offline` | `true` | `false` settles on Stellar testnet (funds keys with Friendbot). |
-| `scenario` | `successful_deposit` | Scenario at start; tests can switch it with `PUT /control/scenario`. |
-| `time-scale` | `1` | Multiplies scenario delays. |
-| `fail-on` | empty | Rule ids that fail the step. Empty: any failed rule. `none`: never. |
-| `port` | `8000` | Port the sandbox listens on. |
-| `report-dir` | `anchor-sandbox-report` | Output directory. |
-| `working-directory` | `.` | Where `command` runs. |
-| `package` | `anchor-sandbox@0.1.0` | npm spec or a local tarball of the CLI. |
+| Input               | Default                 | Meaning                                                                                                                                    |
+| ------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `command`           | (required)              | Runs your wallet's tests. Gets `ANCHOR_SANDBOX_URL`, `ANCHOR_SANDBOX_HOME_DOMAIN`, `ANCHOR_SANDBOX_CONTROL_URL` and `ANCHOR_SANDBOX_MODE`. |
+| `offline`           | `true`                  | `false` settles on Stellar testnet (funds keys with Friendbot).                                                                            |
+| `scenario`          | `successful_deposit`    | Scenario at start; tests can switch it with `PUT /control/scenario`.                                                                       |
+| `time-scale`        | `1`                     | Multiplies scenario delays.                                                                                                                |
+| `fail-on`           | empty                   | Rule ids that fail the step. Empty: any failed rule. `none`: never.                                                                        |
+| `port`              | `8000`                  | Port the sandbox listens on.                                                                                                               |
+| `report-dir`        | `anchor-sandbox-report` | Output directory.                                                                                                                          |
+| `working-directory` | `.`                     | Where `command` runs.                                                                                                                      |
+| `package`           | `anchor-sandbox@0.1.0`  | npm spec or a local tarball of the CLI.                                                                                                    |
 
 The step fails when your command fails, or when a selected rule fails. Rules that need a
 scenario your tests did not run are reported as "not tested", never as failures.

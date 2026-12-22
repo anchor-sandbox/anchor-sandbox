@@ -192,13 +192,14 @@ export function TransactionCard({
               <p className="text-gray-500">This status is final.</p>
             ) : (
               <>
-                <input
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Optional message shown to the wallet"
-                  aria-label="Message for the status change"
-                  className="w-full rounded-md border border-gray-300 px-2 py-1 text-sm"
-                />
+                <label className="block text-gray-600">
+                  Message shown to the wallet (optional)
+                  <input
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    className="mt-1 w-full rounded-md border border-gray-300 px-2 py-1 text-sm"
+                  />
+                </label>
                 <div className="flex flex-wrap gap-2">
                   {tx.sandbox.allowed_next_statuses.map((s) => (
                     <Button key={s} variant="secondary" disabled={busy} onClick={() => advance(s)}>
