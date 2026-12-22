@@ -86,6 +86,14 @@ export async function buildApp(ctx: Ctx): Promise<{ app: FastifyInstance; extras
     const auth = req.headers.authorization;
     if (auth) {
       const v = await ctx.jwt.verify(auth);
+      // The account's binding wins over the token's sid: a wallet that logged in before the
+      // visitor claimed its account in the inspector follows the account to that session.
+      const sub = v.ok ? v.claims.sub : v.claims?.sub;
+      const account = typeof sub === 'string' ? sub.split(':')[0] : undefined;
+      if (account) {
+        const bound = await ctx.sessions.boundTo(account);
+        if (bound) return bound;
+      }
       const sid = v.ok ? v.claims.sid : v.claims?.sid;
       if (sid) {
         const s = await ctx.sessions.get(sid);
