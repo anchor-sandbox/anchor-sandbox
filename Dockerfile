@@ -16,7 +16,7 @@ COPY contracts ./contracts
 RUN stellar contract build
 
 # 2. Web app and CLI bundle, packed exactly as npm users get it.
-FROM node:22-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 RUN corepack enable && corepack prepare pnpm@10.28.0 --activate
 WORKDIR /src
 COPY . .
@@ -27,7 +27,7 @@ RUN pnpm --filter @anchor-sandbox/web build && pnpm --filter anchor-sandbox buil
 RUN mkdir /out && cd packages/cli && npm pack --pack-destination /out
 
 # 3. Runtime: the published package and nothing else.
-FROM node:22-bookworm-slim
+FROM node:26-bookworm-slim
 COPY --from=build /out/anchor-sandbox-*.tgz /tmp/
 RUN npm install -g /tmp/anchor-sandbox-*.tgz && rm /tmp/anchor-sandbox-*.tgz && npm cache clean --force \
   && mkdir /data && chown node:node /data
