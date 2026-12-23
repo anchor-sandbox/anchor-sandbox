@@ -4,7 +4,7 @@
 #   docker run --rm -p 8000:8000 anchor-sandbox start --offline                      # no network
 
 # 1. Contracts, built the supported way: `stellar contract build` for wasm32v1-none.
-FROM rust:1.97-slim-bookworm AS contracts
+FROM rust:1.100-slim-bookworm AS contracts
 # The Stellar CLI binary links against libdbus and libudev.
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates libdbus-1-3 libudev1 \
   && rm -rf /var/lib/apt/lists/*
