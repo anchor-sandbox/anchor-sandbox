@@ -40,7 +40,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       # The npm package bundles the contract Wasm built by the contracts job.
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: contracts-wasm
           path: target/wasm32v1-none/release
@@ -107,7 +107,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: npm-package
           path: ${{ runner.temp }}/pkg
