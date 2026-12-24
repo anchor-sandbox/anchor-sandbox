@@ -3,6 +3,15 @@
   "version": "0.1.0",
   "description": "A fake Stellar SEP anchor (SEP-1, 10, 45, 12, 24, 38) that settles on testnet, misbehaves on purpose and grades how your wallet copes. Testnet only, unaudited.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anchor-sandbox/anchor-sandbox.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/anchor-sandbox/anchor-sandbox#readme",
+  "bugs": {
+    "url": "https://github.com/anchor-sandbox/anchor-sandbox/issues"
+  },
   "type": "module",
   "keywords": [
     "stellar",
