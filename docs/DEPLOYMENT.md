@@ -18,8 +18,9 @@ released. Testnet only, unaudited.
 ### Where it runs
 
 <https://anchor-sandbox.onrender.com> runs on Render's free tier: a web service built from this
-repository's `Dockerfile` (deploys on every push to `main`, health check `/health`) and a free
-Render PostgreSQL database in the same region. The free instance sleeps after 15 minutes
+repository's `Dockerfile` (health check `/health`) and a free Render PostgreSQL database in the
+same region. Render builds from the public repository URL, so a push does not redeploy it:
+start a deploy from the Render dashboard or with `render deploys create <service-id>`. The free instance sleeps after 15 minutes
 without traffic. Render's free databases expire 30 days after creation (this one on
 2027-01-23); before then, move `DATABASE_URL` to a new database. The keys stay in the host's
 environment variables, so the accounts and contracts are found again; only visitor sessions,
