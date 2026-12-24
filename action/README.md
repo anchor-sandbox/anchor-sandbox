@@ -9,7 +9,7 @@ to the job summary.
 - uses: actions/setup-node@v4
   with:
     node-version: 22
-- uses: <owner>/anchor-sandbox/action@v0
+- uses: anchor-sandbox/anchor-sandbox/action@v0
   with:
     command: npm test
     fail-on: sep10.verifies_server_signature,sep24.withdraw_exact_memo_and_account
@@ -19,8 +19,6 @@ to the job summary.
     name: anchor-sandbox-report
     path: anchor-sandbox-report
 ```
-
-Replace `<owner>` with the GitHub organisation that hosts this repository.
 
 ## Inputs
 

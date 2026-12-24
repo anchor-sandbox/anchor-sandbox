@@ -119,7 +119,7 @@ GitHub Container Registry under the repository's organisation.
 
 The action lives in `action/` and installs the npm package named by its `package` input
 (default `anchor-sandbox@0.1.0`), so publish the npm package first. Then tag the release
-(`v0.1.0`) and move the `v0` tag to it, so `uses: <owner>/anchor-sandbox/action@v0` resolves.
+(`v0.1.0`) and move the `v0` tag to it, so `uses: anchor-sandbox/anchor-sandbox/action@v0` resolves.
 
 ### Testnet deployment record
 

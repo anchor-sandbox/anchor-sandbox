@@ -107,7 +107,7 @@ const SEPS: Array<[string, string, string]> = [
 const ACTION_YAML = `- uses: actions/setup-node@v4
   with:
     node-version: 22
-- uses: <owner>/anchor-sandbox/action@v0
+- uses: anchor-sandbox/anchor-sandbox/action@v0
   with:
     command: npm test
     fail-on: sep24.withdraw_exact_memo_and_account,sep24.single_payment
@@ -270,10 +270,7 @@ export default function DocsPage() {
               <Mono>pnpm build</Mono> makes a tarball that the action&apos;s <Mono>package</Mono>{' '}
               input accepts, as this repository&apos;s own CI does.
             </p>
-            <p>
-              In GitHub Actions the action does the same and adds a summary table to the job.
-              Replace <Mono>&lt;owner&gt;</Mono> with the organisation that hosts the repository:
-            </p>
+            <p>In GitHub Actions the action does the same and adds a summary table to the job:</p>
             <Code>{ACTION_YAML}</Code>
             <p>Inside Vitest, start a sandbox per test file and check the report in a test:</p>
             <Code>{VITEST}</Code>
