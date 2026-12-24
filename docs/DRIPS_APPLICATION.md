@@ -32,7 +32,7 @@ To be filled in by the maintainer.
 Every link must exist when submitted.
 
 1. Repository: https://github.com/anchor-sandbox/anchor-sandbox
-2. Hosted demo: to be added after deployment
+2. Hosted demo: https://anchor-sandbox.onrender.com/inspector
 3. README with testnet deployment and a real transaction: https://github.com/anchor-sandbox/anchor-sandbox#readme
 4. Testnet deployment record: https://github.com/anchor-sandbox/anchor-sandbox/blob/main/deployments/testnet.json
 5. SEP coverage and SDF anchor-tests results: https://github.com/anchor-sandbox/anchor-sandbox/blob/main/docs/SEP_COVERAGE.md

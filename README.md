@@ -14,8 +14,11 @@ A fake Stellar anchor that runs locally, settles on testnet in its own SBX asset
 
 ## Live demo and testnet deployment
 
-The hosted demo is not deployed yet: it is prepared ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md))
-and waits for a hosting account. Everything below runs locally today.
+**Hosted demo: <https://anchor-sandbox.onrender.com/inspector>** (testnet, unaudited). No
+install and no wallet needed: open the inspector, pick a scenario, and point a testnet wallet at
+the home domain `anchor-sandbox.onrender.com`. Each visitor gets a private session, deleted 24
+hours after last use. It runs on a free instance that sleeps when idle, so the first request
+after a quiet spell can take about a minute.
 
 Deployed by `scripts/deploy-testnet.sh --e2e` on 2026-12-22 at commit `28be94e`, recorded in
 [deployments/testnet.json](deployments/testnet.json):
