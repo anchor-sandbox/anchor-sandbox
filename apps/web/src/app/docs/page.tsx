@@ -104,14 +104,14 @@ const SEPS: Array<[string, string, string]> = [
   ['SEP-38', '2.5.1', 'Prices and firm quotes for the sep24 context, with expiry.'],
 ];
 
-const ACTION_YAML = `- uses: actions/setup-node@v4
+const ACTION_YAML = `- uses: actions/setup-node@v7
   with:
     node-version: 22
 - uses: anchor-sandbox/anchor-sandbox/action@v0
   with:
     command: npm test
     fail-on: sep24.withdraw_exact_memo_and_account,sep24.single_payment
-- uses: actions/upload-artifact@v4
+- uses: actions/upload-artifact@v7
   if: always()
   with:
     name: anchor-sandbox-report

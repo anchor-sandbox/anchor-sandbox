@@ -6,14 +6,14 @@ only, unaudited. Reports are written as JSON, HTML and JUnit XML, and a summary 
 to the job summary.
 
 ```yaml
-- uses: actions/setup-node@v4
+- uses: actions/setup-node@v7
   with:
     node-version: 22
 - uses: anchor-sandbox/anchor-sandbox/action@v0
   with:
     command: npm test
     fail-on: sep10.verifies_server_signature,sep24.withdraw_exact_memo_and_account
-- uses: actions/upload-artifact@v4
+- uses: actions/upload-artifact@v7
   if: always()
   with:
     name: anchor-sandbox-report
