@@ -13,11 +13,24 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+    ignore:
+      # soroban-sdk's test utilities use ed25519-dalek 2; a newer major would not share its types.
+      - dependency-name: ed25519-dalek
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # The Rust toolchain is pinned in rust-toolchain.toml; change it there and here together.
+      - dependency-name: dtolnay/rust-toolchain
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Node 22 (.nvmrc, engines) and the pinned Rust toolchain are deliberate; move them by hand.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+      - dependency-name: rust
+        update-types: [version-update:semver-major, version-update:semver-minor]

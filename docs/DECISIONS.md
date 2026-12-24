@@ -131,3 +131,11 @@ after each `FROM`; the shipped Dockerfile has none of that, and CI builds it as 
 **Tests that need live testnet run on a schedule, not on pull requests.** A testnet outage or
 reset must not block contributions. The scheduled workflow runs G... and C... deposits and
 withdrawals; `scripts/deploy-testnet.sh --e2e` records a run with its transaction hashes.
+
+## Dependency updates
+
+**Dependabot does not move the pinned toolchains.** Node 22 (`.nvmrc`, `engines`), Rust 1.97
+(`rust-toolchain.toml`) and the `dtolnay/rust-toolchain` tag are kept in step by hand, because
+each appears in several places and a change needs the contracts rebuilt and checked together.
+`ed25519-dalek` stays on major 2, the version `soroban-sdk`'s test utilities use. Actions,
+npm packages and other crates are updated through Dependabot pull requests as usual.
