@@ -46,7 +46,7 @@ jobs:
           path: target/wasm32v1-none/release
       - run: pnpm build
       - name: Pack the npm package
-        run: cd packages/cli && npm pack --pack-destination "$RUNNER_TEMP/pkg"
+        run: mkdir -p "$RUNNER_TEMP/pkg" && cd packages/cli && npm pack --pack-destination "$RUNNER_TEMP/pkg"
       - uses: actions/upload-artifact@v4
         with:
           name: npm-package
