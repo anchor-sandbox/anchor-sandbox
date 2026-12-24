@@ -7,12 +7,23 @@ released. Testnet only, unaudited.
 
 ### What it needs
 
-- An always-on container host. Settlement watches testnet continuously and the scenarios run
-  on timers, so a platform that sleeps idle services does not work.
+- A container host. Always-on is best. A free tier that sleeps idle services also works:
+  scenario timers and the settlement cursor are kept in the database and resume when the
+  service wakes, at the cost of a slow first request after a quiet spell.
 - PostgreSQL.
 - HTTPS on its own host name, with the app at the root: wallets fetch
   `https://<host>/.well-known/stellar.toml`, and SEP-1, SEP-10 and SEP-24 require HTTPS outside
   localhost. The sandbox refuses to start in hosted mode with a non-HTTPS public URL.
+
+### Where it runs
+
+<https://anchor-sandbox.onrender.com> runs on Render's free tier: a web service built from this
+repository's `Dockerfile` (deploys on every push to `main`, health check `/health`) and a free
+Render PostgreSQL database in the same region. The free instance sleeps after 15 minutes
+without traffic. Render's free databases expire 30 days after creation (this one on
+2027-01-23); before then, move `DATABASE_URL` to a new database. The keys stay in the host's
+environment variables, so the accounts and contracts are found again; only visitor sessions,
+which expire within 24 hours anyway, are lost.
 
 ### Configuration
 

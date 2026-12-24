@@ -104,6 +104,12 @@ edge added are written by the client, so only the configured number of hops is b
 **Customer details are fake and prefilled.** Nobody should type real details into a demo; the
 hosted pages say so.
 
+**The hosted demo runs on Render's free tier.** It costs nothing to keep up, which suits a
+sandbox with no revenue. Vercel was considered and rejected: it runs short serverless functions,
+and the sandbox is one long-running process with settlement polling, scenario timers and
+server-sent events. The free instance sleeps when idle; that is acceptable because timers and
+the settlement cursor are stored and resume on wake.
+
 ## Packaging
 
 **One npm package, `anchor-sandbox`, with a hand-written type declaration file.** It carries
