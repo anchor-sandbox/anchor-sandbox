@@ -29,15 +29,15 @@ To be filled in by the maintainer.
 
 ## Supporting links
 
-Links are added once the repository is public; every one must exist when submitted.
+Every link must exist when submitted.
 
-1. Repository: to be added
+1. Repository: https://github.com/anchor-sandbox/anchor-sandbox
 2. Hosted demo: to be added after deployment
-3. README with testnet deployment and a real transaction: `README.md`
-4. Testnet deployment record: `deployments/testnet.json`
-5. SEP coverage and SDF anchor-tests results: `docs/SEP_COVERAGE.md`
-6. Architecture: `docs/ARCHITECTURE.md`
-7. Decisions: `docs/DECISIONS.md`
-8. Starter issues: `docs/issues/`
+3. README with testnet deployment and a real transaction: https://github.com/anchor-sandbox/anchor-sandbox#readme
+4. Testnet deployment record: https://github.com/anchor-sandbox/anchor-sandbox/blob/main/deployments/testnet.json
+5. SEP coverage and SDF anchor-tests results: https://github.com/anchor-sandbox/anchor-sandbox/blob/main/docs/SEP_COVERAGE.md
+6. Architecture: https://github.com/anchor-sandbox/anchor-sandbox/blob/main/docs/ARCHITECTURE.md
+7. Decisions: https://github.com/anchor-sandbox/anchor-sandbox/blob/main/docs/DECISIONS.md
+8. Starter issues: https://github.com/anchor-sandbox/anchor-sandbox/issues
 9. Web auth contract on testnet: https://stellar.expert/explorer/testnet/contract/CD34UOJLQ7B7LBLJDHZMEMDPTAVNCUYHOVZAG3M2FVMUBMDC7K5TXTKC
 10. A SEP-45 contract account paying a SEP-24 withdrawal on testnet: https://stellar.expert/explorer/testnet/tx/9fdf61913f9a8d6b8697984850d09fcdd2520eafbe668c6676b6f0245d6564e1
