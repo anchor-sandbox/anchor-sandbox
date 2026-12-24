@@ -2,6 +2,7 @@
 
 A fake Stellar anchor that runs locally, settles on testnet in its own SBX asset, misbehaves on purpose, and grades how well your wallet copes.
 
+[![CI](https://github.com/anchor-sandbox/anchor-sandbox/actions/workflows/ci.yml/badge.svg)](https://github.com/anchor-sandbox/anchor-sandbox/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Stellar testnet only](https://img.shields.io/badge/Stellar-testnet%20only-orange.svg)](SECURITY.md)
 [![Unaudited](https://img.shields.io/badge/security-unaudited-red.svg)](SECURITY.md)
@@ -222,8 +223,8 @@ tests run on a schedule so a testnet problem never blocks a pull request.
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md). Starter issues, each with what done looks like and how
-to test it, are written up in [docs/issues](docs/issues) and will be opened on the repository's
-Issues tab. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Changes are listed in
+to test it, are open on the [Issues tab](https://github.com/anchor-sandbox/anchor-sandbox/issues)
+(their text is also in [docs/issues](docs/issues)). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Changes are listed in
 [CHANGELOG.md](CHANGELOG.md).
 
 MIT licence.
